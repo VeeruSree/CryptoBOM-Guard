@@ -1,0 +1,230 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "serialNumber": "urn:uuid:026d3c16-80cd-40c5-98cc-c942d70f3553",
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "name": "DES",
+      "bom-ref": "crypto-0",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "guard:asset",
+          "value": "Demo.java"
+        },
+        {
+          "name": "guard:line",
+          "value": "1"
+        },
+        {
+          "name": "guard:algorithm",
+          "value": "DES"
+        },
+        {
+          "name": "guard:layer",
+          "value": "source"
+        },
+        {
+          "name": "guard:risk",
+          "value": "95"
+        },
+        {
+          "name": "guard:owner",
+          "value": "Demo team"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "MD5",
+      "bom-ref": "crypto-1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "guard:asset",
+          "value": "payment.py"
+        },
+        {
+          "name": "guard:line",
+          "value": "3"
+        },
+        {
+          "name": "guard:algorithm",
+          "value": "MD5"
+        },
+        {
+          "name": "guard:layer",
+          "value": "source"
+        },
+        {
+          "name": "guard:risk",
+          "value": "95"
+        },
+        {
+          "name": "guard:owner",
+          "value": "Demo team"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "SHA-1",
+      "bom-ref": "crypto-2",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "guard:asset",
+          "value": "payment.py"
+        },
+        {
+          "name": "guard:line",
+          "value": "4"
+        },
+        {
+          "name": "guard:algorithm",
+          "value": "SHA-1"
+        },
+        {
+          "name": "guard:layer",
+          "value": "source"
+        },
+        {
+          "name": "guard:risk",
+          "value": "90"
+        },
+        {
+          "name": "guard:owner",
+          "value": "Demo team"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "SHA-256",
+      "bom-ref": "crypto-3",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "guard:asset",
+          "value": "payment.py"
+        },
+        {
+          "name": "guard:line",
+          "value": "5"
+        },
+        {
+          "name": "guard:algorithm",
+          "value": "SHA-256"
+        },
+        {
+          "name": "guard:layer",
+          "value": "source"
+        },
+        {
+          "name": "guard:risk",
+          "value": "10"
+        },
+        {
+          "name": "guard:owner",
+          "value": "Demo team"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "AES",
+      "bom-ref": "crypto-4",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "guard:asset",
+          "value": "service.cpp"
+        },
+        {
+          "name": "guard:line",
+          "value": "1"
+        },
+        {
+          "name": "guard:algorithm",
+          "value": "AES"
+        },
+        {
+          "name": "guard:layer",
+          "value": "source"
+        },
+        {
+          "name": "guard:risk",
+          "value": "15"
+        },
+        {
+          "name": "guard:owner",
+          "value": "Demo team"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "name": "RSA",
+      "bom-ref": "crypto-5",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "guard:asset",
+          "value": "service.go"
+        },
+        {
+          "name": "guard:line",
+          "value": "2"
+        },
+        {
+          "name": "guard:algorithm",
+          "value": "RSA"
+        },
+        {
+          "name": "guard:layer",
+          "value": "source"
+        },
+        {
+          "name": "guard:risk",
+          "value": "65"
+        },
+        {
+          "name": "guard:owner",
+          "value": "Demo team"
+        }
+      ]
+    }
+  ]
+}

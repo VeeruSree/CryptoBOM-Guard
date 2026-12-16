@@ -1,0 +1,36 @@
+{
+  "version": "TLSv1.3",
+  "cipher": [
+    "TLS_AES_256_GCM_SHA384",
+    "TLSv1.3",
+    256
+  ],
+  "certificate": {
+    "subject": [
+      [
+        [
+          "commonName",
+          "localhost"
+        ]
+      ]
+    ],
+    "issuer": [
+      [
+        [
+          "commonName",
+          "localhost"
+        ]
+      ]
+    ],
+    "version": 3,
+    "serialNumber": "046DE13E1DA4E2441E17B1F936BC9A6C02CEACF1",
+    "notBefore": "Dec 16 15:12:59 2026 GMT",
+    "notAfter": "Dec 17 15:12:59 2026 GMT",
+    "subjectAltName": [
+      [
+        "DNS",
+        "localhost"
+      ]
+    ]
+  }
+}

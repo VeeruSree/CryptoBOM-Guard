@@ -1,0 +1,2 @@
+# CryptoBOM-Guard lab prototype
+Python 3.10+; no external Python packages. Run `python3 guard.py demo --gate` (expected exit 1), then `python3 guard.py clean --out output/clean --gate` (expected exit 0). Open output/dashboard.html in a browser. TLS lab steps are in the Word manual. The demo source files are detection fixtures, not production services. Full Rust/Go/React implementation, strict schema validation and automated PRs remain pending.

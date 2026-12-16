@@ -1,0 +1,4 @@
+Findings: 1 | Readiness proxy: 90/100
+Reports: output/clean
+Policy: PASS
+Exit status: 0

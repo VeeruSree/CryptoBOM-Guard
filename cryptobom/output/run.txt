@@ -1,0 +1,4 @@
+Findings: 6 | Readiness proxy: 38/100
+Reports: output
+Policy: FAIL
+Exit status: 1

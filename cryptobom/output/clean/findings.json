@@ -1,0 +1,10 @@
+[
+  {
+    "asset": "safe.py",
+    "line": 2,
+    "algorithm": "SHA-256",
+    "layer": "source",
+    "risk": 10,
+    "owner": "Demo team"
+  }
+]

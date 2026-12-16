@@ -1,0 +1,50 @@
+[
+  {
+    "asset": "Demo.java",
+    "line": 1,
+    "algorithm": "DES",
+    "layer": "source",
+    "risk": 95,
+    "owner": "Demo team"
+  },
+  {
+    "asset": "payment.py",
+    "line": 3,
+    "algorithm": "MD5",
+    "layer": "source",
+    "risk": 95,
+    "owner": "Demo team"
+  },
+  {
+    "asset": "payment.py",
+    "line": 4,
+    "algorithm": "SHA-1",
+    "layer": "source",
+    "risk": 90,
+    "owner": "Demo team"
+  },
+  {
+    "asset": "payment.py",
+    "line": 5,
+    "algorithm": "SHA-256",
+    "layer": "source",
+    "risk": 10,
+    "owner": "Demo team"
+  },
+  {
+    "asset": "service.cpp",
+    "line": 1,
+    "algorithm": "AES",
+    "layer": "source",
+    "risk": 15,
+    "owner": "Demo team"
+  },
+  {
+    "asset": "service.go",
+    "line": 2,
+    "algorithm": "RSA",
+    "layer": "source",
+    "risk": 65,
+    "owner": "Demo team"
+  }
+]

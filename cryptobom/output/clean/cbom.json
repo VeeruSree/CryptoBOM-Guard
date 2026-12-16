@@ -1,0 +1,45 @@
+{
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "version": 1,
+  "serialNumber": "urn:uuid:6dee9279-70cb-45c3-9a20-d4c32b79a6a9",
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "name": "SHA-256",
+      "bom-ref": "crypto-0",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "other"
+        }
+      },
+      "properties": [
+        {
+          "name": "guard:asset",
+          "value": "safe.py"
+        },
+        {
+          "name": "guard:line",
+          "value": "2"
+        },
+        {
+          "name": "guard:algorithm",
+          "value": "SHA-256"
+        },
+        {
+          "name": "guard:layer",
+          "value": "source"
+        },
+        {
+          "name": "guard:risk",
+          "value": "10"
+        },
+        {
+          "name": "guard:owner",
+          "value": "Demo team"
+        }
+      ]
+    }
+  ]
+}
