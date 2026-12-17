@@ -1,4 +1,3 @@
-
 name: CryptoBOM-Guard Dashboard Deployment
 
 on:
@@ -27,10 +26,20 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Generate new security dashboard
+        run: |
+          cd cryptobom
+          python3 guard.py demo --out output
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Prepare security dashboard
+      - name: Prepare dashboard
         run: |
           mkdir -p public
           cp cryptobom/output/dashboard.html public/index.html
