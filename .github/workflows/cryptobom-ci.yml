@@ -1,0 +1,61 @@
+
+name: CryptoBOM-Guard Security CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  security-scan:
+    name: Cryptographic Security Testing
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: cryptobom
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Validate Python source code
+        run: python -m py_compile guard.py tls_check.py
+
+      - name: Test vulnerable cryptographic samples
+        run: |
+          status=0
+          python guard.py demo --gate || status=$?
+          if [ "$status" -ne 1 ]; then
+            echo "Unexpected security gate result: $status"
+            exit 1
+          fi
+          echo "Vulnerable sample correctly rejected"
+
+      - name: Test secure cryptographic samples
+        run: |
+          python guard.py clean --out output/clean --gate
+
+      - name: Validate generated JSON reports
+        run: |
+          python -m json.tool output/cbom.json > /dev/null
+          python -m json.tool output/findings.json > /dev/null
+          python -m json.tool output/clean/cbom.json > /dev/null
+          python -m json.tool output/clean/findings.json > /dev/null
+
+      - name: Upload security reports and dashboard
+        uses: actions/upload-artifact@v4
+        with:
+          name: CryptoBOM-Security-Reports
+          path: cryptobom/output/
+          retention-days: 30
