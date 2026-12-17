@@ -1,43 +1,855 @@
-import ast, argparse, json, re, uuid, html
+
+import ast
+import argparse
+import json
+import re
+import uuid
+import html
+
 from pathlib import Path
-RULES={'MD5':95,'SHA-1':90,'DES':95,'RSA':65,'ECC':65,'SHA-256':10,'AES':15,'ML-KEM':10}
-PATTERNS={'MD5':r'\bmd5\b','SHA-1':r'\bsha[-_]?1\b','DES':r'\bDES\b','RSA':r'\bRSA\b','ECC':r'\b(ECC|ECDSA|ECDH)\b','SHA-256':r'\bsha[-_]?256\b','AES':r'\bAES\b','ML-KEM':r'\bML-KEM\b'}
+from datetime import datetime, timezone
+from collections import Counter
+
+
+# ==========================================
+# CryptoBOM-Guard
+# Developer: Veeranna S
+# Cybersecurity Internship - Infotact Solutions
+# ==========================================
+
+RULES = {
+    'MD5': 95,
+    'SHA-1': 90,
+    'DES': 95,
+    'RSA': 65,
+    'ECC': 65,
+    'SHA-256': 10,
+    'AES': 15,
+    'ML-KEM': 10
+}
+
+PATTERNS = {
+    'MD5': r'\bmd5\b',
+    'SHA-1': r'\bsha[-_]?1\b',
+    'DES': r'\bDES\b',
+    'RSA': r'\bRSA\b',
+    'ECC': r'\b(ECC|ECDSA|ECDH)\b',
+    'SHA-256': r'\bsha[-_]?256\b',
+    'AES': r'\bAES\b',
+    'ML-KEM': r'\bML[-_]?KEM\b'
+}
+
+BLOCKED_ALGORITHMS = {'MD5', 'SHA-1', 'DES'}
+
+RECOMMENDATIONS = {
+    'MD5': 'Use SHA-256 or SHA-3 where appropriate.',
+    'SHA-1': 'Migrate security-sensitive hashing to SHA-256 or SHA-3.',
+    'DES': 'Replace with authenticated encryption such as AES-GCM.',
+    'RSA': 'Review key sizes and plan post-quantum migration.',
+    'ECC': 'Assess post-quantum key exchange and signature migration.',
+    'SHA-256': 'Retain where appropriate and review usage context.',
+    'AES': 'Verify key length, mode and nonce management.',
+    'ML-KEM': 'Verify FIPS 203 implementation and integration.'
+}
+
+
+# ==========================================
+# Risk Classification
+# ==========================================
+
+def severity(risk):
+    if risk >= 80:
+        return 'HIGH'
+    if risk >= 40:
+        return 'MEDIUM'
+    return 'LOW'
+
+
+# ==========================================
+# Cryptographic Scanner
+# ==========================================
+
 def scan(root):
-    findings=[]
+    findings = []
+
     for p in sorted(root.rglob('*')):
-        if not p.is_file() or p.is_symlink() or p.stat().st_size>5000000: continue
-        raw=p.read_bytes(); loc=str(p.relative_to(root))
+
+        try:
+            if (
+                not p.is_file()
+                or p.is_symlink()
+                or p.stat().st_size > 5000000
+            ):
+                continue
+
+            raw = p.read_bytes()
+            loc = str(p.relative_to(root))
+
+        except OSError as exc:
+            print(f'Warning: Unable to read {p}: {exc}')
+            continue
+
         if raw.startswith(b'\x7fELF'):
-            lines=[(0,raw.decode('latin1'))]; layer='ELF signature'
-        elif p.suffix in ('.py','.java','.go','.cpp','.conf'):
-            layer='source'; s=raw.decode('utf8',errors='replace')
-            if p.suffix=='.py':
+            lines = [(0, raw.decode('latin1'))]
+            layer = 'ELF signature'
+
+        elif p.suffix in (
+            '.py', '.java', '.go',
+            '.cpp', '.conf'
+        ):
+            layer = 'source'
+            source = raw.decode(
+                'utf8',
+                errors='replace'
+            )
+
+            if p.suffix == '.py':
                 try:
-                    lines=[(n.lineno,ast.unparse(n.func)) for n in ast.walk(ast.parse(s)) if isinstance(n,ast.Call)]
-                except SyntaxError: continue
-            else: lines=list(enumerate(s.splitlines(),1))
-        else: continue
-        for line,value in lines:
-            for alg,pattern in PATTERNS.items():
-                if re.search(pattern,value,re.I):
-                    findings.append(dict(asset=loc,line=line,algorithm=alg,layer=layer,risk=RULES[alg],owner='Demo team'))
+                    lines = [
+                        (node.lineno, ast.unparse(node.func))
+                        for node in ast.walk(ast.parse(source))
+                        if isinstance(node, ast.Call)
+                    ]
+
+                except SyntaxError:
+                    print(f'Warning: Invalid Python syntax: {loc}')
+                    continue
+
+            else:
+                lines = list(
+                    enumerate(source.splitlines(), 1)
+                )
+
+        else:
+            continue
+
+        for line, value in lines:
+            for algorithm, pattern in PATTERNS.items():
+
+                if re.search(pattern, value, re.I):
+
+                    findings.append({
+                        'asset': loc,
+                        'line': line,
+                        'algorithm': algorithm,
+                        'layer': layer,
+                        'risk': RULES[algorithm],
+                        'owner': 'Demo team'
+                    })
+
     return findings
 
-def export(rows,out):
-    out.mkdir(exist_ok=True,parents=True)
-    bom={'bomFormat':'CycloneDX','specVersion':'1.6','version':1,'serialNumber':'urn:uuid:'+str(uuid.uuid4()),'components':[]}
-    for i,r in enumerate(rows):
-        bom['components'].append({'type':'cryptographic-asset','name':r['algorithm'],'bom-ref':f'crypto-{i}','cryptoProperties':{'assetType':'algorithm','algorithmProperties':{'primitive':'other'}},'properties':[{'name':'guard:'+k,'value':str(v)} for k,v in r.items()]})
-    (out/'cbom.json').write_text(json.dumps(bom,indent=2))
-    (out/'findings.json').write_text(json.dumps(rows,indent=2))
-    score=round(100-sum(r['risk'] for r in rows)/len(rows)) if rows else 0
-    body=''.join('<tr>'+''.join('<td>'+html.escape(str(r[k]))+'</td>' for k in ('asset','line','algorithm','layer','risk'))+'</tr>' for r in rows)
-    (out/'dashboard.html').write_text(f'''<!doctype html><meta charset="utf-8"><title>CryptoBOM Guard</title><style>body{{font:18px Arial;background:#edf2f7;color:#142b43;margin:55px}}h1{{font-size:42px}}section{{display:flex;gap:20px}}article,table{{background:white;padding:24px;border-radius:12px}}article{{flex:1}}strong{{font-size:40px;display:block}}table{{width:100%;border-collapse:collapse;margin-top:25px}}td,th{{padding:16px;text-align:left;border-bottom:1px solid #ddd}}th{{background:#173b56;color:white}}</style><h1>CryptoBOM-Guard</h1><p>Local cryptographic inventory | Prototype scan results</p><section><article>Findings<strong>{len(rows)}</strong></article><article>High risk (80+)<strong>{sum(r['risk']>=80 for r in rows)}</strong></article><article>Readiness proxy<strong>{score}/100</strong></article></section><table><tr><th>Asset</th><th>Line</th><th>Algorithm</th><th>Layer</th><th>Risk</th></tr>{body}</table><p>Heuristic scores only; not a compliance certification.</p>''')
-    print(f'Findings: {len(rows)} | Readiness proxy: {score}/100')
-    print('Reports:',out)
-if __name__=='__main__':
-    p=argparse.ArgumentParser(); p.add_argument('root',type=Path); p.add_argument('--out',type=Path,default=Path('output')); p.add_argument('--gate',action='store_true'); a=p.parse_args()
-    if not a.root.is_dir(): p.error('root must be a directory')
-    rows=scan(a.root); export(rows,a.out)
-    blocked=any(r['algorithm'] in ('MD5','SHA-1','DES') for r in rows)
-    if a.gate: print('Policy:', 'FAIL' if blocked else 'PASS'); raise SystemExit(1 if blocked else 0)
+
+# ==========================================
+# Security Dashboard
+# ==========================================
+
+def generate_dashboard(rows, out, score):
+
+    total = len(rows)
+
+    high = sum(
+        r['risk'] >= 80 for r in rows
+    )
+
+    medium = sum(
+        40 <= r['risk'] < 80 for r in rows
+    )
+
+    low = sum(
+        r['risk'] < 40 for r in rows
+    )
+
+    blocked = any(
+        r['algorithm'] in BLOCKED_ALGORITHMS
+        for r in rows
+    )
+
+    policy = 'FAIL' if blocked else 'PASS'
+    policy_color = '#ef4444' if blocked else '#22c55e'
+
+    timestamp = datetime.now(timezone.utc).strftime(
+        '%d %b %Y, %H:%M UTC'
+    )
+
+    def escape(value):
+        return html.escape(str(value))
+
+    table_rows = ''
+
+    for r in sorted(
+        rows,
+        key=lambda item: item['risk'],
+        reverse=True
+    ):
+
+        level = severity(r['risk'])
+
+        recommendation = RECOMMENDATIONS.get(
+            r['algorithm'],
+            'Review cryptographic usage.'
+        )
+
+        table_rows += f"""
+        <tr data-level="{level}">
+            <td>{escape(r['asset'])}</td>
+            <td>{escape(r['line'])}</td>
+            <td>{escape(r['algorithm'])}</td>
+            <td>{escape(r['layer'])}</td>
+            <td>{escape(r['risk'])}</td>
+            <td>
+                <span class="risk {level.lower()}">
+                    {level}
+                </span>
+            </td>
+            <td>{escape(recommendation)}</td>
+        </tr>
+        """
+
+    if not rows:
+        table_rows = """
+        <tr>
+            <td colspan="7">
+                No cryptographic findings detected.
+                This does not guarantee security.
+            </td>
+        </tr>
+        """
+
+    counts = Counter(
+        r['algorithm'] for r in rows
+    )
+
+    algorithm_rows = ''
+
+    for algorithm, count in sorted(counts.items()):
+        algorithm_rows += f"""
+        <div class="algorithm">
+            <span>{escape(algorithm)}</span>
+            <strong>{count}</strong>
+        </div>
+        """
+
+    high_pct = high / total * 100 if total else 0
+    medium_pct = medium / total * 100 if total else 0
+    low_pct = low / total * 100 if total else 0
+
+    score_text = f'{score}/100' if total else 'N/A'
+
+    dashboard = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport"
+content="width=device-width, initial-scale=1.0">
+
+<title>CryptoBOM-Guard | Security Dashboard</title>
+
+<style>
+
+* {{
+    box-sizing: border-box;
+}}
+
+body {{
+    margin: 0;
+    background: #0b1220;
+    color: #e2e8f0;
+    font-family: Arial, sans-serif;
+}}
+
+header {{
+    background: #111c30;
+    border-bottom: 1px solid #26354d;
+    padding: 28px 5%;
+}}
+
+header h1 {{
+    color: #38bdf8;
+    margin: 0;
+    font-size: 32px;
+}}
+
+header p {{
+    color: #94a3b8;
+    margin-bottom: 0;
+}}
+
+.container {{
+    width: 92%;
+    max-width: 1600px;
+    margin: 30px auto;
+}}
+
+.status {{
+    display: inline-block;
+    background: #1e293b;
+    color: #fbbf24;
+    border-radius: 20px;
+    padding: 8px 14px;
+    font-size: 12px;
+    margin-top: 15px;
+}}
+
+.cards {{
+    display: grid;
+    grid-template-columns:
+        repeat(auto-fit, minmax(180px, 1fr));
+    gap: 18px;
+}}
+
+.card, .panel {{
+    background: #142034;
+    border: 1px solid #26354d;
+    border-radius: 14px;
+    padding: 22px;
+}}
+
+.card p {{
+    color: #94a3b8;
+    margin-top: 0;
+}}
+
+.card h2 {{
+    font-size: 36px;
+    margin: 10px 0;
+}}
+
+.blue {{ color: #38bdf8; }}
+.red {{ color: #f87171; }}
+.yellow {{ color: #fbbf24; }}
+.green {{ color: #4ade80; }}
+
+.analytics {{
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 20px;
+    margin: 25px 0;
+}}
+
+.panel h2 {{
+    font-size: 20px;
+    margin-top: 0;
+}}
+
+.bar {{
+    height: 12px;
+    background: #26354d;
+    border-radius: 20px;
+    overflow: hidden;
+    margin: 10px 0 20px;
+}}
+
+.fill {{
+    height: 100%;
+    border-radius: 20px;
+}}
+
+.algorithm {{
+    display: flex;
+    justify-content: space-between;
+    padding: 12px 0;
+    border-bottom: 1px solid #26354d;
+}}
+
+.controls {{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 20px 0;
+}}
+
+input, select, button {{
+    background: #1e293b;
+    border: 1px solid #334155;
+    border-radius: 8px;
+    padding: 12px;
+    color: white;
+    font-size: 14px;
+}}
+
+input {{
+    flex: 1;
+    min-width: 180px;
+}}
+
+button {{
+    background: #0369a1;
+    cursor: pointer;
+}}
+
+button:hover {{
+    background: #0284c7;
+}}
+
+.table-wrapper {{
+    overflow-x: auto;
+}}
+
+table {{
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}}
+
+th, td {{
+    padding: 14px;
+    text-align: left;
+    border-bottom: 1px solid #26354d;
+    font-size: 14px;
+}}
+
+th {{
+    background: #1e293b;
+    color: #7dd3fc;
+}}
+
+tr:hover {{
+    background: #1a2a40;
+}}
+
+.risk {{
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 12px;
+    font-weight: bold;
+}}
+
+.high {{
+    background: #451a1a;
+    color: #fca5a5;
+}}
+
+.medium {{
+    background: #422b10;
+    color: #fde68a;
+}}
+
+.low {{
+    background: #123524;
+    color: #86efac;
+}}
+
+.notice {{
+    color: #94a3b8;
+    font-size: 13px;
+    line-height: 1.7;
+}}
+
+footer {{
+    text-align: center;
+    color: #94a3b8;
+    padding: 30px;
+    font-size: 13px;
+}}
+
+@media (max-width: 768px) {{
+    .analytics {{
+        grid-template-columns: 1fr;
+    }}
+
+    header h1 {{
+        font-size: 26px;
+    }}
+}}
+
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>🛡️ CryptoBOM-Guard</h1>
+
+    <p>
+        Cryptographic Inventory &amp;
+        Crypto-Agility Intelligence
+    </p>
+
+    <span class="status">
+        EDUCATIONAL PROTOTYPE
+    </span>
+</header>
+
+<main class="container">
+
+<section class="cards">
+
+    <div class="card">
+        <p>Total Findings</p>
+        <h2 class="blue">{total}</h2>
+    </div>
+
+    <div class="card">
+        <p>High Risk</p>
+        <h2 class="red">{high}</h2>
+    </div>
+
+    <div class="card">
+        <p>Medium Risk</p>
+        <h2 class="yellow">{medium}</h2>
+    </div>
+
+    <div class="card">
+        <p>Low Risk</p>
+        <h2 class="green">{low}</h2>
+    </div>
+
+    <div class="card">
+        <p>Readiness Proxy</p>
+        <h2 class="blue">{score_text}</h2>
+    </div>
+
+    <div class="card">
+        <p>Security Policy</p>
+        <h2 style="color:{policy_color}">
+            {policy}
+        </h2>
+    </div>
+
+</section>
+
+<section class="analytics">
+
+    <div class="panel">
+
+        <h2>Risk Distribution</h2>
+
+        <p>High Risk — {high}</p>
+
+        <div class="bar">
+            <div class="fill"
+            style="width:{high_pct}%;
+            background:#ef4444">
+            </div>
+        </div>
+
+        <p>Medium Risk — {medium}</p>
+
+        <div class="bar">
+            <div class="fill"
+            style="width:{medium_pct}%;
+            background:#f59e0b">
+            </div>
+        </div>
+
+        <p>Low Risk — {low}</p>
+
+        <div class="bar">
+            <div class="fill"
+            style="width:{low_pct}%;
+            background:#22c55e">
+            </div>
+        </div>
+
+    </div>
+
+    <div class="panel">
+
+        <h2>Detected Algorithms</h2>
+
+        {algorithm_rows or '<p>No findings available.</p>'}
+
+    </div>
+
+</section>
+
+<section class="panel">
+
+    <h2>Cryptographic Security Inventory</h2>
+
+    <div class="controls">
+
+        <input
+            id="search"
+            type="search"
+            placeholder="Search asset or algorithm..."
+            oninput="filterTable()"
+        >
+
+        <select
+            id="riskFilter"
+            onchange="filterTable()"
+        >
+            <option value="ALL">All Risk Levels</option>
+            <option value="HIGH">High Risk</option>
+            <option value="MEDIUM">Medium Risk</option>
+            <option value="LOW">Low Risk</option>
+        </select>
+
+        <button onclick="downloadCSV()">
+            Download CSV Report
+        </button>
+
+    </div>
+
+    <div class="table-wrapper">
+
+        <table id="inventory">
+
+            <thead>
+                <tr>
+                    <th>Asset</th>
+                    <th>Line</th>
+                    <th>Algorithm</th>
+                    <th>Layer</th>
+                    <th>Risk Score</th>
+                    <th>Severity</th>
+                    <th>Recommendation</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {table_rows}
+            </tbody>
+
+        </table>
+
+    </div>
+
+</section>
+
+<p class="notice">
+    Report generated: {timestamp}
+    <br>
+    Risk scores are prototype heuristics.
+    The readiness proxy is not a validated
+    post-quantum readiness assessment.
+    Policy PASS does not guarantee security.
+</p>
+
+</main>
+
+<footer>
+    CryptoBOM-Guard |
+    Cybersecurity Internship Project |
+    Infotact Solutions |
+    Developer: Veeranna S
+</footer>
+
+<script>
+
+function filterTable() {{
+
+    const search = document
+        .getElementById('search')
+        .value.toLowerCase();
+
+    const risk = document
+        .getElementById('riskFilter')
+        .value;
+
+    document.querySelectorAll(
+        '#inventory tbody tr'
+    ).forEach(row => {{
+
+        const text = row.innerText.toLowerCase();
+
+        const matchesSearch = text.includes(search);
+
+        const matchesRisk =
+            risk === 'ALL' ||
+            row.dataset.level === risk;
+
+        row.style.display =
+            matchesSearch && matchesRisk
+            ? '' : 'none';
+
+    }});
+
+}}
+
+function downloadCSV() {{
+
+    const rows = document.querySelectorAll(
+        '#inventory tr'
+    );
+
+    const csv = [];
+
+    rows.forEach(row => {{
+
+        if (row.style.display === 'none') return;
+
+        if (
+            row.parentElement.tagName === 'TBODY'
+            && !row.dataset.level
+        ) return;
+
+        const cells = Array.from(
+            row.querySelectorAll('th, td')
+        ).map(cell => {{
+
+            let value = cell.innerText.trim();
+
+            if (/^[=+@\\-]/.test(value)) {{
+                value = "'" + value;
+            }}
+
+            return '"' +
+                value.replace(/"/g, '""') +
+                '"';
+
+        }});
+
+        csv.push(cells.join(','));
+
+    }});
+
+    const blob = new Blob(
+        [csv.join('\\n')],
+        {{type: 'text/csv;charset=utf-8;'}}
+    );
+
+    const url = URL.createObjectURL(blob);
+
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download = 'CryptoBOM-Guard-Report.csv';
+
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    setTimeout(
+        () => URL.revokeObjectURL(url),
+        1000
+    );
+
+}}
+
+</script>
+
+</body>
+</html>
+"""
+
+    (out / 'dashboard.html').write_text(
+        dashboard,
+        encoding='utf-8'
+    )
+
+
+# ==========================================
+# CBOM and Report Generation
+# ==========================================
+
+def export(rows, out):
+
+    out.mkdir(
+        exist_ok=True,
+        parents=True
+    )
+
+    bom = {
+        'bomFormat': 'CycloneDX',
+        'specVersion': '1.6',
+        'version': 1,
+        'serialNumber': 'urn:uuid:' + str(uuid.uuid4()),
+        'components': []
+    }
+
+    for i, r in enumerate(rows):
+
+        bom['components'].append({
+            'type': 'cryptographic-asset',
+            'name': r['algorithm'],
+            'bom-ref': f'crypto-{i}',
+
+            'cryptoProperties': {
+                'assetType': 'algorithm',
+                'algorithmProperties': {
+                    'primitive': 'other'
+                }
+            },
+
+            'properties': [
+                {
+                    'name': 'guard:' + k,
+                    'value': str(v)
+                }
+                for k, v in r.items()
+            ]
+        })
+
+    (out / 'cbom.json').write_text(
+        json.dumps(bom, indent=2),
+        encoding='utf-8'
+    )
+
+    (out / 'findings.json').write_text(
+        json.dumps(rows, indent=2),
+        encoding='utf-8'
+    )
+
+    score = (
+        round(
+            100 - sum(
+                r['risk'] for r in rows
+            ) / len(rows)
+        )
+        if rows else 0
+    )
+
+    generate_dashboard(rows, out, score)
+
+    print(
+        f'Findings: {len(rows)} | '
+        f'Readiness proxy: {score}/100'
+    )
+
+    print('Reports:', out)
+
+
+# ==========================================
+# Main Program
+# ==========================================
+
+if __name__ == '__main__':
+
+    parser = argparse.ArgumentParser(
+        description='CryptoBOM-Guard Security Scanner'
+    )
+
+    parser.add_argument(
+        'root',
+        type=Path
+    )
+
+    parser.add_argument(
+        '--out',
+        type=Path,
+        default=Path('output')
+    )
+
+    parser.add_argument(
+        '--gate',
+        action='store_true'
+    )
+
+    args = parser.parse_args()
+
+    if not args.root.is_dir():
+        parser.error('root must be a directory')
+
+    rows = scan(args.root)
+
+    export(rows, args.out)
+
+    blocked = any(
+        r['algorithm'] in BLOCKED_ALGORITHMS
+        for r in rows
+    )
+
+    if args.gate:
+
+        print(
+            'Policy:',
+            'FAIL' if blocked else 'PASS'
+        )
+
+        raise SystemExit(
+            1 if blocked else 0
+        )
