@@ -1,0 +1,46 @@
+
+name: CryptoBOM-Guard Dashboard Deployment
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare security dashboard
+        run: |
+          mkdir -p public
+          cp cryptobom/output/dashboard.html public/index.html
+          touch public/.nojekyll
+
+      - name: Upload dashboard
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: public
+
+      - name: Deploy dashboard
+        id: deployment
+        uses: actions/deploy-pages@v4
