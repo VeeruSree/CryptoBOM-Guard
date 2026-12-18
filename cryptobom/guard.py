@@ -454,6 +454,7 @@ footer {{
     }}
 }}
 
+.controls a {{ background:#0369a1; color:white; padding:12px; border-radius:8px; text-decoration:none; }}
 </style>
 </head>
 
@@ -609,6 +610,48 @@ footer {{
     </div>
 
 </section>
+
+<section class="panel" style="margin-top:25px">
+<h2>Post-Quantum Security Assessment</h2>
+<p id="pqc-status" class="notice" role="status">Loading PQC report...</p>
+<div id="pqc-cards" class="cards"></div>
+<h2 style="margin-top:24px">Migration Recommendations</h2>
+<div class="table-wrapper"><table><thead><tr><th>Asset</th><th>Algorithm</th><th>Priority</th><th>Replacement</th><th>Recommendation</th></tr></thead><tbody id="pqc-rows"></tbody></table></div>
+<p class="notice">NIST FIPS 203: ML-KEM (key establishment) | FIPS 204: ML-DSA | FIPS 205: SLH-DSA (digital signatures). Recommendations require usage-context review.</p>
+<div class="controls">
+<a href="pqc_report.json" download>Download PQC JSON</a>
+<a href="cbom.json" download>Download CBOM JSON</a>
+<a href="findings.json" download>Download Findings JSON</a>
+</div>
+</section>
+<script>
+(async function () {{
+ const status = document.getElementById('pqc-status');
+ try {{
+  const response = await fetch('pqc_report.json', {{cache:'no-store'}});
+  if (!response.ok) throw new Error('HTTP ' + response.status);
+  const report = await response.json();
+  if (!report.summary || !Array.isArray(report.findings)) throw new Error('Invalid report');
+  const metrics = [['Quantum Vulnerable','quantum_vulnerable','red'],['Legacy Insecure','legacy_insecure','red'],['Context Review','context_review','yellow'],['PQC Standards Detected','pqc_standard_detected','blue'],['Unknown','unknown','yellow']];
+  for (const [label,key,color] of metrics) {{
+   const card = document.createElement('div'); card.className='card';
+   const p = document.createElement('p'); p.textContent=label;
+   const h = document.createElement('h2'); h.className=color; h.textContent=report.summary[key] ?? 'N/A';
+   card.append(p,h); document.getElementById('pqc-cards').append(card);
+  }}
+  const ranks = {{CRITICAL:0,HIGH:1,MEDIUM:2,LOW:3}};
+  const findings = [...report.findings].sort((a,b)=>(ranks[a.migration_priority] ?? 9)-(ranks[b.migration_priority] ?? 9));
+  for (const finding of findings) {{
+   const tr=document.createElement('tr');
+   for (const key of ['asset','algorithm','migration_priority','suggested_replacement','migration_recommendation']) {{
+    const td=document.createElement('td'); td.textContent=finding[key] ?? 'N/A'; tr.append(td);
+   }}
+   document.getElementById('pqc-rows').append(tr);
+  }}
+  status.textContent='Report generated: '+(report.generated_at ?? 'Unknown')+' | Educational assessment; not a compliance certification.';
+ }} catch (error) {{ status.textContent='PQC report unavailable. Generate the report and serve the dashboard over HTTP. '+error.message; }}
+}})();
+</script>
 
 <p class="notice">
     Report generated: {timestamp}
