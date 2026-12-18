@@ -653,6 +653,43 @@ footer {{
 }})();
 </script>
 
+<section class="panel" style="margin-top:25px">
+<h2>TLS/SSL Security Assessment</h2>
+<p id="tls-status" class="notice" role="status">Loading TLS report...</p>
+<div id="tls-cards" class="cards"></div>
+<h2 style="margin-top:24px">Certificate and Connection Details</h2>
+<div class="table-wrapper"><table><thead><tr><th>Host / Port</th><th>Status</th><th>Protocol</th><th>Cipher / Bits</th><th>Issuer</th><th>Verified</th><th>Expiry (UTC)</th><th>Days at Scan</th><th>Risk</th><th>Recommendations</th></tr></thead><tbody id="tls-rows"></tbody></table></div>
+<p id="tls-limitations" class="notice"></p>
+<div class="controls"><a href="tls_report.json" download>Download TLS JSON Report</a></div>
+</section>
+<script>
+(async function () {{
+ const status = document.getElementById('tls-status');
+ try {{
+  const response = await fetch('tls_report.json', {{cache:'no-store'}});
+  if (!response.ok) throw new Error('HTTP '+response.status);
+  const report = await response.json();
+  if (!report.summary || !Array.isArray(report.findings)) throw new Error('Invalid TLS report');
+  const metrics = [['Total Hosts','total_hosts','blue'],['Successful','successful','green'],['Failed','failed','red'],['High Risk','high_risk','red'],['Medium Risk','medium_risk','yellow'],['Low Risk','low_risk','green'],['Unknown Risk','unknown_risk','yellow']];
+  for (const [label,key,color] of metrics) {{
+   const card=document.createElement('div'); card.className='card';
+   const p=document.createElement('p'); p.textContent=label;
+   const h=document.createElement('h2'); h.className=color; h.textContent=report.summary[key] ?? 'N/A';
+   card.append(p,h); document.getElementById('tls-cards').append(card);
+  }}
+  for (const f of report.findings) {{
+   const c=f.certificate || {{}};
+   const tr=document.createElement('tr');
+   const values=[(f.host ?? 'Unknown')+':'+(f.port ?? 'N/A'),f.status,f.tls_version,(f.cipher ?? 'N/A')+' / '+(f.cipher_bits ?? 'N/A'),c.issuer?.organizationName ?? c.issuer?.commonName,c.verified === true ? 'Yes' : c.verified === false ? 'No' : 'Not verified',c.valid_until,c.days_remaining,f.risk_level,Array.isArray(f.recommendations) ? f.recommendations.join(' ') : 'N/A'];
+   for (const value of values) {{ const td=document.createElement('td'); td.textContent=value ?? 'N/A'; tr.append(td); }}
+   document.getElementById('tls-rows').append(tr);
+  }}
+  status.textContent='Report generated: '+(report.generated_at ?? 'Unknown')+' | Educational assessment; not a compliance certification.';
+  document.getElementById('tls-limitations').textContent=(report.limitations ?? 'Single negotiated connection; not a full TLS audit.')+' Certificate days remaining reflect the scan time.';
+ }} catch (error) {{ status.textContent='TLS report unavailable. Generate the report and serve over HTTP. '+error.message; }}
+}})();
+</script>
+
 <p class="notice">
     Report generated: {timestamp}
     <br>
