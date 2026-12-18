@@ -1,4 +1,4 @@
-# Rust AST discovery (increment 1)
-Run from repository root: `cargo run --manifest-path advanced/ast/Cargo.toml -- cryptobom/demo/payment.py`.
-Tests: `cargo test --manifest-path advanced/ast/Cargo.toml`.
-Outputs JSON evidence for direct Python hashlib.md5 and hashlib.sha1 calls. Comments and strings are ignored. Syntax errors fail explicitly. This is a narrow AST prototype: alias resolution, other languages, CBOM integration and measured accuracy remain pending. It does not replace the existing Python scanner.
+# Rust AST discovery
+Run: cargo run --manifest-path advanced/ast/Cargo.toml -- PATH
+Tests: cargo test --manifest-path advanced/ast/Cargo.toml
+Supports Python, Go and C direct MD5/SHA1 call indicators. No alias or import resolution; matching names are evidence, not proof of cryptographic use. Java and C++ are not yet supported. Syntax errors fail explicitly. JSON is separate from the existing CBOM.

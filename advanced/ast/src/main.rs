@@ -6,12 +6,12 @@ use tree_sitter::{Node, Parser};
 struct Finding { file: String, line: usize, algorithm: String, severity: &'static str }
 
 fn visit(node: Node, source: &[u8], file: &str, out: &mut Vec<Finding>) {
-    if node.kind() == "call" {
+    if matches!(node.kind(), "call" | "call_expression") {
         if let Some(fun) = node.child_by_field_name("function") {
             let name = fun.utf8_text(source).unwrap_or("");
             let algorithm = match name {
-                "hashlib.md5" => Some("MD5"),
-                "hashlib.sha1" => Some("SHA1"),
+                "hashlib.md5" | "md5.New" | "md5.Sum" | "MD5" => Some("MD5"),
+                "hashlib.sha1" | "sha1.New" | "sha1.Sum" | "SHA1" => Some("SHA1"),
                 _ => None,
             };
             if let Some(a) = algorithm {
@@ -25,7 +25,12 @@ fn visit(node: Node, source: &[u8], file: &str, out: &mut Vec<Finding>) {
 
 fn scan(source: &str, file: &str) -> Result<Vec<Finding>, String> {
     let mut parser = Parser::new();
-    parser.set_language(&tree_sitter_python::LANGUAGE.into()).map_err(|e| e.to_string())?;
+    let language = match Path::new(file).extension().and_then(|x| x.to_str()) {
+        Some("go") => tree_sitter_go::LANGUAGE.into(),
+        Some("c" | "h") => tree_sitter_c::LANGUAGE.into(),
+        _ => tree_sitter_python::LANGUAGE.into(),
+    };
+    parser.set_language(&language).map_err(|e| e.to_string())?;
     let tree = parser.parse(source, None).ok_or("parse failed")?;
     if tree.root_node().has_error() { return Err(format!("syntax error: {file}")); }
     let mut out = Vec::new();
@@ -42,7 +47,7 @@ fn walk(path: &Path, out: &mut Vec<Finding>) -> Result<(), Box<dyn std::error::E
             if matches!(entry.file_name().to_str(), Some(".git" | "target" | ".venv" | "node_modules")) { continue; }
             walk(&entry.path(), out)?;
         }
-    } else if path.extension().and_then(|x| x.to_str()) == Some("py") {
+    } else if matches!(path.extension().and_then(|x| x.to_str()), Some("py" | "go" | "c" | "h")) {
         out.extend(scan(&fs::read_to_string(path)?, &path.to_string_lossy())?);
     }
     Ok(())
@@ -69,6 +74,12 @@ mod tests {
     #[test]
     fn ignores_comments_strings_and_safe_hash() {
         assert!(scan("# hashlib.md5(b'x')\ns = 'hashlib.sha1()'\nhashlib.sha256(b'x')\n", "safe.py").unwrap().is_empty());
+    }
+    #[test]
+    fn detects_go_and_c() {
+        assert_eq!(scan("package demo\nfunc f() { md5.New() }\n", "demo.go").unwrap()[0].algorithm, "MD5");
+        assert_eq!(scan("void f() { SHA1(0, 0, 0); }", "demo.c").unwrap()[0].algorithm, "SHA1");
+        assert!(scan("void f() { /* MD5() */ }", "safe.c").unwrap().is_empty());
     }
     #[test]
     fn rejects_invalid_syntax() { assert!(scan("def (", "bad.py").is_err()); }

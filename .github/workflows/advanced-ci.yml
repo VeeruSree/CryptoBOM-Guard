@@ -21,3 +21,10 @@ jobs:
         with:
           name: rust-ast-findings
           path: ast-findings.json
+  binary-discovery:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: ELF and Docker archive tests
+        working-directory: advanced/discovery
+        run: python3 -m unittest -v
