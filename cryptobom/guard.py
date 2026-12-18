@@ -1,4 +1,3 @@
-
 import ast
 import argparse
 import json
@@ -687,6 +686,52 @@ footer {{
   status.textContent='Report generated: '+(report.generated_at ?? 'Unknown')+' | Educational assessment; not a compliance certification.';
   document.getElementById('tls-limitations').textContent=(report.limitations ?? 'Single negotiated connection; not a full TLS audit.')+' Certificate days remaining reflect the scan time.';
  }} catch (error) {{ status.textContent='TLS report unavailable. Generate the report and serve over HTTP. '+error.message; }}
+}})();
+</script>
+
+<section class="panel" style="margin-top:25px">
+<h2>Cryptographic Migration Analysis</h2>
+<p id="migration-status" class="notice" role="status">Loading migration report...</p>
+<div id="migration-cards" class="cards"></div>
+<h2 style="margin-top:24px">Risk Score Comparison</h2>
+<div id="migration-bars"></div>
+<div class="table-wrapper"><table><thead><tr><th>Metric</th><th>Before Migration</th><th>After Migration</th></tr></thead><tbody id="migration-rows"></tbody></table></div>
+<p id="migration-limitations" class="notice"></p>
+<div class="controls"><a href="migration_comparison.json" download>Download Migration JSON Report</a></div>
+</section>
+<script>
+(async function () {{
+ const status = document.getElementById('migration-status');
+ try {{
+  const response = await fetch('migration_comparison.json', {{cache:'no-store'}});
+  if (!response.ok) throw new Error('HTTP '+response.status);
+  const report = await response.json();
+  const b=report.before_migration, a=report.after_migration, c=report.comparison;
+  const metrics=[['Total Findings','total_findings'],['High Risk','high_risk'],['Medium Risk','medium_risk'],['Low Risk','low_risk'],['Total Risk Score','total_risk_score'],['Average Risk Score','average_risk_score']];
+  if (!b || !a || !c || !metrics.every(([,k])=>Number.isFinite(b[k]) && Number.isFinite(a[k]) && b[k]>=0 && a[k]>=0)) throw new Error('Invalid migration report');
+  const reduction=c.risk_reduction_percentage;
+  const cards=[['Before Risk Score',b.total_risk_score,'red'],['After Risk Score',a.total_risk_score,'blue'],['Risk Reduction',Number.isFinite(reduction)?reduction+'%':'N/A',reduction>0?'green':reduction<0?'red':'yellow'],['High Risk Reduction',b.high_risk-a.high_risk,b.high_risk>a.high_risk?'green':'yellow']];
+  for (const [label,value,color] of cards) {{
+   const card=document.createElement('div'); card.className='card';
+   const p=document.createElement('p'); p.textContent=label;
+   const h=document.createElement('h2'); h.className=color; h.textContent=value;
+   card.append(p,h); document.getElementById('migration-cards').append(card);
+  }}
+  const max=Math.max(b.total_risk_score,a.total_risk_score,1);
+  for (const [label,value,color] of [['Before Migration',b.total_risk_score,'#ef4444'],['After Migration',a.total_risk_score,a.total_risk_score<=b.total_risk_score?'#22c55e':'#ef4444']]) {{
+   const p=document.createElement('p'); p.textContent=label+' — '+value;
+   const bar=document.createElement('div'); bar.className='bar';
+   const fill=document.createElement('div'); fill.className='fill'; fill.style.width=(100*value/max)+'%'; fill.style.background=color;
+   bar.append(fill); document.getElementById('migration-bars').append(p,bar);
+  }}
+  for (const [label,key] of metrics) {{
+   const tr=document.createElement('tr');
+   for (const value of [label,b[key],a[key]]) {{ const td=document.createElement('td'); td.textContent=value; tr.append(td); }}
+   document.getElementById('migration-rows').append(tr);
+  }}
+  status.textContent='Report generated: '+(report.generated_at ?? 'Unknown');
+  document.getElementById('migration-limitations').textContent=report.limitations ?? 'Educational comparison using heuristic scores; not proof of security or PQC compliance.';
+ }} catch (error) {{ status.textContent='Migration report unavailable. Generate the report and serve the dashboard over HTTP. '+error.message; }}
 }})();
 </script>
 
