@@ -53,6 +53,13 @@ jobs:
           python -m json.tool output/clean/cbom.json > /dev/null
           python -m json.tool output/clean/findings.json > /dev/null
 
+      - name: Install CycloneDX schema validation dependency
+        run: python -m pip install 'jsonschema>=4,<5>'
+
+      - name: Validate CycloneDX 1.6 CBOM schema
+        run: |
+          python validate_cbom.py output/cbom.json output/clean/cbom.json
+
       - name: Upload security reports and dashboard
         uses: actions/upload-artifact@v4
         with:
