@@ -1,3 +1,4 @@
+
 name: CryptoBOM-Guard Dashboard Deployment
 
 on:
@@ -41,12 +42,21 @@ jobs:
         run: |
           python3 pqc_engine.py
 
+      - name: Generate TLS security assessment
+        working-directory: cryptobom
+        run: |
+          python3 tls_scanner.py \
+            --hosts veerusreelata-arch.github.io \
+            --port 443 \
+            --out output
+
       - name: Validate generated reports
         working-directory: cryptobom
         run: |
           python3 -m json.tool output/findings.json > /dev/null
           python3 -m json.tool output/cbom.json > /dev/null
           python3 -m json.tool output/pqc_report.json > /dev/null
+          python3 -m json.tool output/tls_report.json > /dev/null
           test -s output/dashboard.html
           echo "All reports generated successfully"
 
@@ -60,6 +70,7 @@ jobs:
           cp cryptobom/output/findings.json public/findings.json
           cp cryptobom/output/cbom.json public/cbom.json
           cp cryptobom/output/pqc_report.json public/pqc_report.json
+          cp cryptobom/output/tls_report.json public/tls_report.json
           touch public/.nojekyll
 
       - name: Upload dashboard
