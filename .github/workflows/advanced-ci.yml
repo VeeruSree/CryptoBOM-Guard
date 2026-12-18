@@ -1,0 +1,23 @@
+name: Advanced CryptoBOM CI
+on:
+  push:
+    branches: ['feature/infotact-advanced-modules']
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  rust-ast:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rust tests
+        run: cargo test --manifest-path advanced/ast/Cargo.toml
+      - name: Generate AST evidence
+        run: |
+          cargo run --quiet --manifest-path advanced/ast/Cargo.toml -- cryptobom/demo/payment.py > ast-findings.json
+          python3 -m json.tool ast-findings.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rust-ast-findings
+          path: ast-findings.json
