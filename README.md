@@ -1,104 +1,72 @@
 
 # 🛡️ CryptoBOM-Guard
 
-### Automated Cryptographic Inventory & Crypto-Agility Engine
+### Cryptographic Inventory, Risk Assessment & Post-Quantum Migration Intelligence
 
-![Python](https://img.shields.io/badge/Python-3.10+-blue)
-![Domain](https://img.shields.io/badge/Domain-Cybersecurity-red)
-![Version](https://img.shields.io/badge/Version-v0.1.0--alpha-orange)
-![Status](https://img.shields.io/badge/Status-Active_Development-yellow)
+![Python](https://img.shields.io/badge/Python-3.11-blue)
+![Cybersecurity](https://img.shields.io/badge/Domain-Cybersecurity-red)
+![GitHub Actions](https://img.shields.io/badge/Automation-GitHub_Actions-blue)
+![PQC](https://img.shields.io/badge/Post--Quantum-Cryptography-purple)
+![Status](https://img.shields.io/badge/Status-Working_Prototype-green)
 
-[![Security CI](https://github.com/veerusreelata-arch/CryptoBOM-Guard/actions/workflows/cryptobom-ci.yml/badge.svg)](https://github.com/veerusreelata-arch/CryptoBOM-Guard/actions/workflows/cryptobom-ci.yml)
-[![Dashboard Deployment](https://github.com/veerusreelata-arch/CryptoBOM-Guard/actions/workflows/dashboard-deploy.yml/badge.svg)](https://github.com/veerusreelata-arch/CryptoBOM-Guard/actions/workflows/dashboard-deploy.yml)
+## 🌐 Live Dashboard
 
----
+[Launch CryptoBOM-Guard Dashboard](https://veerusreelata-arch.github.io/CryptoBOM-Guard/)
 
-## 🌐 Live Security Dashboard
+## 📖 Project Overview
 
-[🚀 Launch CryptoBOM-Guard Dashboard](https://veerusreelata-arch.github.io/CryptoBOM-Guard/)
+CryptoBOM-Guard is an educational cybersecurity prototype designed to discover cryptographic algorithms, identify insecure cryptographic practices, generate a Cryptographic Bill of Materials (CBOM), and support post-quantum migration planning.
 
-Explore cryptographic inventory, algorithm detection, risk assessment, and prototype security scan results.
-
----
-
-## 👨‍💻 Project Information
-
-| Field | Details |
-|---|---|
-| Organization | Infotact Solutions |
-| Developer | Veeranna S |
-| Domain | Cybersecurity |
-| Project | CryptoBOM-Guard |
-| Version | v0.1.0-alpha |
-| Status | Working Prototype - Under Development |
-| CI/CD | GitHub Actions |
-| Hosting | GitHub Pages |
-| Year | 2026 |
-
----
-
-## 📌 Project Overview
-
-CryptoBOM-Guard is an educational cybersecurity research project designed to identify cryptographic algorithms, detect potentially insecure cryptographic practices, assess security risks, and support future post-quantum cryptographic readiness.
-
-The project generates a Cryptographic Bill of Materials (CBOM), evaluates cryptographic risks, and presents scan results through a web-based security dashboard.
+The platform combines source code analysis, heuristic risk scoring, TLS/SSL assessment, migration recommendations, automated testing, and an interactive security dashboard.
 
 ## 🎯 Project Objectives
 
-- Identify cryptographic algorithms in source code.
-- Detect potentially insecure cryptographic practices.
-- Generate structured cryptographic inventories.
-- Assess cryptographic risks.
-- Implement automated security policy checks.
-- Support future post-quantum migration planning.
-- Visualize security findings through a web dashboard.
+- Discover cryptographic algorithms in source code.
+- Identify legacy and potentially insecure algorithms.
+- Generate a Cryptographic Bill of Materials.
+- Classify findings by security risk.
+- Assess post-quantum migration requirements.
+- Analyze TLS connections and certificates.
+- Compare vulnerable and improved code samples.
+- Automate security testing and report deployment.
 
-## 🚀 Implemented Features
+## 🚀 Key Features
 
-- Cryptographic algorithm detection
-- Basic ELF binary signature scanning
-- Cryptographic risk scoring
-- CBOM JSON inventory generation
-- Local TLS inspection
-- HTML security dashboard
-- Security policy gate
-- Sample test cases and execution reports
-- GitHub Actions security CI
-- Automated dashboard deployment
-- GitHub Pages live hosting
+| Feature | Description |
+|---|---|
+| Cryptographic Discovery | Identifies cryptographic algorithms in source files |
+| CBOM Generation | Creates a structured cryptographic inventory |
+| Risk Assessment | Classifies high, medium and low-risk findings |
+| Security Policy | Displays sample security policy results |
+| PQC Assessment | Identifies quantum-vulnerable and legacy algorithms |
+| Migration Recommendations | Suggests context-dependent alternatives |
+| TLS/SSL Scanner | Inspects negotiated TLS connections and certificates |
+| Migration Comparison | Compares vulnerable and improved samples |
+| Interactive Dashboard | Displays security findings and analysis |
+| Report Export | Provides JSON and CSV reports |
+| CI/CD Automation | Automates testing and dashboard deployment |
 
 ## 🏗️ System Architecture
 
 ```mermaid
 flowchart TD
-    A[Source Code] --> B[Cryptographic Scanner]
-    B --> C[Algorithm Detection]
-    C --> D[Risk Assessment]
-    D --> E[CBOM Generation]
-    D --> F[Security Policy Gate]
-    E --> G[Security Dashboard]
-    F --> H[Pass or Fail]
-    G --> I[GitHub Pages]
-    J[GitHub Actions] --> B
-    J --> I
+    A[Source Code Samples] --> B[Cryptographic Discovery Engine]
+    B --> C[CBOM Generation]
+    B --> D[Risk Assessment Engine]
+    D --> E[PQC Assessment Engine]
+    D --> F[Migration Comparison Engine]
+    G[TLS Endpoint] --> H[TLS SSL Scanner]
+    C --> I[Security Reports]
+    E --> I
+    F --> I
+    H --> I
+    I --> J[Interactive Dashboard]
+    K[GitHub Actions CI/CD] --> I
+    K --> L[GitHub Pages Deployment]
+    J --> L
 ```
 
-## 🛠️ Technologies Used
-
-| Technology | Purpose |
-|---|---|
-| Python 3.10+ | Core scanning engine |
-| AST | Python source code analysis |
-| Regular Expressions | Pattern detection |
-| HTML and CSS | Security dashboard |
-| JSON | Structured security reports |
-| TLS and SSL | Connection inspection |
-| CycloneDX-style CBOM | Cryptographic inventory |
-| Git and GitHub | Version control |
-| GitHub Actions | CI/CD automation |
-| GitHub Pages | Dashboard hosting |
-
-## 📂 Project Structure
+## 📁 Project Structure
 
 ```text
 CryptoBOM-Guard/
@@ -106,158 +74,229 @@ CryptoBOM-Guard/
 │   └── workflows/
 │       ├── cryptobom-ci.yml
 │       └── dashboard-deploy.yml
-├── .gitattributes
-├── README.md
-└── cryptobom/
-    ├── guard.py
-    ├── tls_check.py
-    ├── README.md
-    ├── demo/
-    ├── clean/
-    └── output/
-        ├── cbom.json
-        ├── findings.json
-        ├── tls.json
-        ├── dashboard.html
-        ├── dashboard-render.png
-        └── clean/
+├── cryptobom/
+│   ├── clean/
+│   ├── demo/
+│   ├── output/
+│   ├── guard.py
+│   ├── pqc_engine.py
+│   ├── tls_check.py
+│   ├── tls_scanner.py
+│   ├── migration_compare.py
+│   └── README.md
+└── README.md
 ```
+
+## 💻 Technologies Used
+
+- Python 3.11
+- HTML5
+- CSS3
+- JavaScript
+- JSON
+- CSV
+- Git and GitHub
+- GitHub Actions
+- GitHub Pages
+- TLS/SSL
+- Mermaid Diagrams
 
 ## ⚙️ Installation and Execution
 
-### Prerequisites
-
-- Python 3.10 or later
-- Git
-- Web browser
-- macOS, Linux, or a compatible Python environment
-
-### Step 1: Clone Repository
+### 1. Clone the Repository
 
 ```bash
 git clone https://github.com/veerusreelata-arch/CryptoBOM-Guard.git
 cd CryptoBOM-Guard/cryptobom
 ```
 
-### Step 2: Verify Python
+### 2. Scan Vulnerable Samples
 
 ```bash
-python3 --version
+python3 guard.py demo --out output
 ```
 
-### Step 3: Run Security Scanner
+### 3. Scan Improved Samples
 
 ```bash
-python3 guard.py demo --gate
+python3 guard.py clean --out output/clean
 ```
 
-Expected result: Policy FAIL with exit code 1 for intentionally insecure demo fixtures.
-
-### Step 4: Run Clean Test
+### 4. Generate Post-Quantum Assessment
 
 ```bash
-python3 guard.py clean --out output/clean --gate
+python3 pqc_engine.py
 ```
 
-Expected result: Policy PASS with exit code 0.
+### 5. Run TLS/SSL Assessment
 
-### Step 5: Open Dashboard on macOS
+```bash
+python3 tls_scanner.py \
+  --hosts veerusreelata-arch.github.io \
+  --port 443 \
+  --out output
+```
+
+### 6. Run Migration Comparison
+
+```bash
+python3 migration_compare.py
+```
+
+### 7. Validate Migration Report
+
+```bash
+python3 -m json.tool output/migration_comparison.json
+```
+
+### 8. Open Local Dashboard on macOS
 
 ```bash
 open output/dashboard.html
 ```
 
-## 📊 Sample Security Assessment
+For the complete deployed dashboard, use the GitHub Pages link above.
 
-| Algorithm | Risk Score | Risk Level |
-|---|---:|---|
-| MD5 | 95 | High |
-| DES | 95 | High |
-| SHA-1 | 90 | High |
-| RSA | 65 | Medium |
-| AES | 15 | Low |
-| SHA-256 | 10 | Low |
+## 🔐 Cryptographic Algorithms
 
-### Prototype Scan Summary
+| Algorithm | Sample Risk | Recommendation |
+|---|---|---|
+| DES | High | AES-GCM |
+| MD5 | High | SHA-256 or SHA-3 where appropriate |
+| SHA-1 | High | SHA-256 or SHA-3 |
+| RSA | Medium | Review usage and plan PQC migration |
+| AES | Low | Review key size, mode and nonce management |
+| SHA-256 | Low | Retain where appropriate |
 
-| Metric | Result |
-|---|---:|
-| Total Findings | 6 |
-| High-Risk Findings | 3 |
-| Medium-Risk Findings | 1 |
-| Low-Risk Findings | 2 |
-| Readiness Proxy | 38/100 |
+Risk classifications depend on the algorithm's actual usage and implementation context.
 
-These are prototype heuristic scores, not certified security ratings. Actual cryptographic security depends on implementation, configuration, key size, and usage.
+## ⚛️ Post-Quantum Cryptography
 
-## 📸 Dashboard Preview
+The project references the following NIST standards for migration planning:
 
-![CryptoBOM-Guard Security Dashboard](cryptobom/output/dashboard-render.png)
+| Standard | Algorithm | Purpose |
+|---|---|---|
+| FIPS 203 | ML-KEM | Key Establishment |
+| FIPS 204 | ML-DSA | Digital Signatures |
+| FIPS 205 | SLH-DSA | Digital Signatures |
 
-[View Live Dashboard](https://veerusreelata-arch.github.io/CryptoBOM-Guard/)
+These are migration recommendations, not a claim that the project implements or certifies these standards.
 
-## 🔄 CI/CD Automation
+## 📊 Migration Comparison Results
 
-The repository includes two GitHub Actions workflows:
+| Metric | Before | After |
+|---|---:|---:|
+| Total Findings | 6 | 1 |
+| High Risk | 3 | 0 |
+| Medium Risk | 1 | 0 |
+| Low Risk | 2 | 1 |
+| Total Risk Score | 370 | 10 |
+| Average Risk Score | 61.67 | 10 |
+| Readiness Proxy | 38/100 | 90/100 |
 
-### Security CI
+### Observed Sample Risk Score Reduction: 97.3%
 
-- Automated prototype security checks
-- Continuous integration workflow
-- Security policy gate testing
+```text
+Before Migration: 370
+After Migration:   10
+Score Reduction:  360
+Risk Reduction: 97.3%
+```
 
-### Dashboard Deployment
+The comparison demonstrates the difference between vulnerable and improved educational samples using heuristic risk scores.
 
-- Automated dashboard publishing
-- GitHub Pages deployment
-- Online access to prototype scan results
+## 🌍 TLS/SSL Assessment
+
+The demonstrated TLS assessment reported:
+
+- Connection Status: SUCCESS
+- Negotiated Protocol: TLS 1.3
+- Cipher: TLS_AES_128_GCM_SHA256
+- Certificate Issuer: Let's Encrypt
+- Certificate Verification: Successful
+- Sample Risk Classification: LOW
+
+Results represent the connection at the time of scanning.
+
+## 📄 Generated Reports
+
+- findings.json
+- cbom.json
+- pqc_report.json
+- tls_report.json
+- migration_comparison.json
+- dashboard.html
+
+The dashboard also provides CSV export functionality.
+
+## 🔄 Automated CI/CD Pipeline
+
+```mermaid
+flowchart LR
+    A[Code Commit] --> B[GitHub Actions]
+    B --> C[Python Validation]
+    C --> D[Security Testing]
+    D --> E[Report Generation]
+    E --> F[Report Validation]
+    F --> G[Dashboard Deployment]
+```
+
+GitHub Actions automates source code validation, security sample testing, report generation and GitHub Pages deployment.
 
 [View GitHub Actions](https://github.com/veerusreelata-arch/CryptoBOM-Guard/actions)
 
-## 📅 Development Roadmap
+## 🧪 Testing and Validation
 
-- [x] Project repository setup
-- [x] Initial Python scanning prototype
-- [x] Cryptographic algorithm detection
-- [x] Risk scoring
-- [x] CBOM JSON generation
-- [x] Local TLS inspection
-- [x] Security policy gate
-- [x] HTML dashboard
-- [x] GitHub Actions CI setup
-- [x] GitHub Pages deployment
-- [ ] Advanced interactive dashboard
-- [ ] Advanced cryptographic detection
-- [ ] Post-quantum migration recommendations
-- [ ] Rust and Go engine integration
-- [ ] React-based dashboard
-- [ ] Strict CycloneDX schema validation
-- [ ] Automated remediation workflows
-- [ ] Versioned GitHub release
-- [ ] Final project validation and documentation
+- Python syntax validation
+- Vulnerable sample testing
+- Improved sample testing
+- JSON report validation
+- TLS connection assessment
+- Migration comparison testing
+- Dashboard deployment verification
+
+## 🔗 Project Resources
+
+- [Source Code](https://github.com/veerusreelata-arch/CryptoBOM-Guard)
+- [Live Dashboard](https://veerusreelata-arch.github.io/CryptoBOM-Guard/)
+- [Migration Report](https://veerusreelata-arch.github.io/CryptoBOM-Guard/migration_comparison.json)
+- [NIST Post-Quantum Cryptography](https://csrc.nist.gov/projects/post-quantum-cryptography)
+
+## 🔮 Future Enhancements
+
+- Advanced static code analysis
+- Dependency and binary cryptographic discovery
+- Expanded TLS protocol and cipher enumeration
+- CycloneDX CBOM interoperability validation
+- Automated migration verification
+- Enterprise security policy integration
+- Historical risk trend analysis
 
 ## ⚠️ Limitations and Disclaimer
 
 CryptoBOM-Guard is an educational cybersecurity prototype.
 
-The current implementation uses heuristic detection and risk scoring. It may produce false positives or false negatives and is not a substitute for a professional security audit.
+Risk scores are heuristic indicators and do not represent a formal security audit. The migration comparison uses educational samples and does not prove production security or post-quantum compliance.
 
-The demo files are intentionally insecure detection fixtures and are not production services.
+The TLS scanner inspects a negotiated connection and does not enumerate every supported protocol or cipher suite.
 
-Use this project only on authorized systems and source code.
+Use security scanning only on systems you own or are authorized to assess.
 
-## 👨‍💻 Developer
+## 👨‍💻 Project Contributor
 
-**Veeranna S**
+**Sapavath Veeranna**
 
-Cybersecurity Internship Project
+Cybersecurity Project | Group 6  
+Infotact Solutions
 
-Infotact Solutions | 2026
+## 🙏 Acknowledgements
 
-[GitHub Profile](https://github.com/veerusreelata-arch)
+- Infotact Solutions
+- Cybersecurity Mentors
+- Project Team Members
+- NIST Cryptography Resources
+- Python and Open-Source Community
 
 ---
 
-**CryptoBOM-Guard | Discover. Assess. Secure.**
-
-**Cybersecurity Internship Project | Infotact Solutions | 2026**
+**CryptoBOM-Guard — Discover. Assess. Migrate. Secure.**
