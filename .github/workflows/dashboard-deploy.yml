@@ -1,3 +1,4 @@
+cat > .github/workflows/dashboard-deploy.yml <<'EOF'
 name: CryptoBOM-Guard Dashboard Deployment
 
 on:
@@ -31,18 +32,35 @@ jobs:
         with:
           python-version: '3.11'
 
-      - name: Generate new security dashboard
+      - name: Generate security dashboard
+        working-directory: cryptobom
         run: |
-          cd cryptobom
           python3 guard.py demo --out output
+
+      - name: Generate PQC migration assessment
+        working-directory: cryptobom
+        run: |
+          python3 pqc_engine.py
+
+      - name: Validate generated reports
+        working-directory: cryptobom
+        run: |
+          python3 -m json.tool output/findings.json > /dev/null
+          python3 -m json.tool output/cbom.json > /dev/null
+          python3 -m json.tool output/pqc_report.json > /dev/null
+          test -s output/dashboard.html
+          echo "All reports generated successfully"
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Prepare dashboard
+      - name: Prepare dashboard and reports
         run: |
           mkdir -p public
           cp cryptobom/output/dashboard.html public/index.html
+          cp cryptobom/output/findings.json public/findings.json
+          cp cryptobom/output/cbom.json public/cbom.json
+          cp cryptobom/output/pqc_report.json public/pqc_report.json
           touch public/.nojekyll
 
       - name: Upload dashboard
@@ -53,3 +71,4 @@ jobs:
       - name: Deploy dashboard
         id: deployment
         uses: actions/deploy-pages@v4
+EOF
