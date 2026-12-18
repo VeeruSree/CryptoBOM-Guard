@@ -1,4 +1,3 @@
-cat > .github/workflows/dashboard-deploy.yml <<'EOF'
 name: CryptoBOM-Guard Dashboard Deployment
 
 on:
@@ -71,4 +70,3 @@ jobs:
       - name: Deploy dashboard
         id: deployment
         uses: actions/deploy-pages@v4
-EOF
