@@ -54,10 +54,29 @@ def main():
     p=argparse.ArgumentParser()
     p.add_argument("--out",required=True)
     p.add_argument("--report",required=True)
+    p.add_argument("--source-root",type=Path)
+    p.add_argument("--binary",type=Path,action="append",default=[])
     a=p.parse_args();out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     report=json.loads(Path(a.report).read_text())
     sample="import hashlib\ndef digest(data):\n    return hashlib.md5(data).hexdigest()  # cryptobom: demo-integrity\n"
     result={"oid_indicators":binary_indicators(bytes.fromhex(OIDS["RSA"])),"key_sizes":key_sizes("rsa.generate_private_key(public_exponent=65537,key_size=2048)"),"transitive_dependencies":dependency_closure({"app":["lib"],"lib":["crypto"],"crypto":[]}),"remediation":track(out/"remediation.sqlite",report["findings"]),"scope":"synthetic fixtures; review only"}
+    result["source_evidence"]=[]
+    result["binary_evidence"]=[]
+    result["scan_errors"]=[]
+    if a.source_root:
+        for path in sorted(a.source_root.rglob("*.py")):
+            if path.is_symlink() or not path.is_file(): continue
+            try:
+                if path.stat().st_size>2*1024*1024: raise ValueError("source size limit")
+                result["source_evidence"].extend({**r,"file":str(path)} for r in key_sizes(path.read_text()))
+            except (OSError,UnicodeError,SyntaxError,ValueError) as e:
+                result["scan_errors"].append({"file":str(path),"error":str(e)})
+    for path in a.binary:
+        try:
+            if path.stat().st_size>32*1024*1024: raise ValueError("binary size limit")
+            result["binary_evidence"].extend({**r,"file":str(path)} for r in binary_indicators(path.read_bytes()))
+        except (OSError,ValueError) as e:
+            result["scan_errors"].append({"file":str(path),"error":str(e)})
     (out/"supplementary.json").write_text(json.dumps(result,indent=2))
     (out/"migration.patch").write_text(migration_patch(sample))
 if __name__=="__main__": main()

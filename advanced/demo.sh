@@ -16,7 +16,7 @@ python3 -c 'import json; r=json.load(open("integrated/unified.json")); assert r[
 
 python3 cryptobom/validate_cbom.py integrated/cbom.json
 python3 advanced/asset_inventory.py --report integrated/unified.json --inventory advanced/asset-inventory.demo.json --out integrated/asset-inventory.json
-python3 advanced/supplementary.py --report integrated/unified.json --out integrated
+python3 advanced/supplementary.py --report integrated/unified.json --out integrated --source-root cryptobom/demo --binary fixtures/demo
 go run advanced/hybrid-handshake/main.go > integrated/hybrid-handshake.json
 mkdir -p advanced/dashboard/public
 python3 advanced/hybrid_pqc.py --out integrated/hybrid-plan.json

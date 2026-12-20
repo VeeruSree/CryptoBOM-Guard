@@ -19,3 +19,16 @@ class SupplementaryTests(unittest.TestCase):
             p=Path(d)/"state.db";r=[{"file":"a","algorithm":"MD5"}]
             self.assertEqual(track(p,r),track(p,r))
             self.assertEqual(len(track(p,[])),1)
+
+    def test_patch_applies_and_runs(self):
+        import subprocess
+        import hashlib
+        with tempfile.TemporaryDirectory() as d:
+            p=Path(d)
+            source="import hashlib\ndef digest(data):\n    return hashlib.md5(data).hexdigest()  # cryptobom: demo-integrity\n"
+            (p/"demo.py").write_text(source)
+            patch=migration_patch(source)
+            subprocess.run(["git","apply","--check","-"],input=patch,text=True,cwd=d,check=True)
+            subprocess.run(["git","apply","-"],input=patch,text=True,cwd=d,check=True)
+            result=subprocess.check_output(["python3","-c","import demo; print(demo.digest(b'fixture'))"],cwd=d,text=True).strip()
+            self.assertEqual(result,hashlib.sha256(b"fixture").hexdigest())

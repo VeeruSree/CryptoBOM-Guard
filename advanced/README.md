@@ -34,3 +34,5 @@ The demo emits supplementary.json, remediation.sqlite and migration.patch. OID b
 
 ## Hybrid handshake and bounded reordering
 Go 1.24+ loopback TLS test restricts both peers to X25519MLKEM768 and verifies a temporary certificate. Run `go run advanced/hybrid-handshake/main.go`. The test does not prove external peer compatibility. TCP capture now queues bounded out-of-order segments after an observed start; missing initial segments, conflicting overlaps and cross-record handshakes remain limitations. CI evidence is required before claiming a pass.
+
+Supplementary scanning accepts --source-root and repeated --binary paths, reports scan errors separately, and distinguishes real input evidence from synthetic examples. The migration test checks and applies the generated patch in a temporary directory and executes the resulting synthetic digest. It does not authorize changes to production code.
