@@ -22,3 +22,6 @@ CycloneDX file components link to observed cryptographic algorithm findings usin
 
 ## Enterprise demo dashboard
 Run bash advanced/demo.sh and serve advanced/dashboard/dist. Includes classical risk counts, quantum review counts, D3 file-to-algorithm graph, filters, JSON/CBOM/CSV exports, session-only review tracking, theme toggle, offline TLS and blocked hybrid plan. No measured readiness percentage or actual remediation claim. CI browser checks cover search, theme, graph, review and CSV. Live active TLS remains a separate CLI; real hybrid negotiation, full dependency attribution and comprehensive detection accuracy remain unverified.
+
+## Asset ownership inventory
+The demo generates integrated/asset-inventory.json using explicit synthetic owner and tier mappings. Unmapped assets remain unassigned/unknown. Production ownership requires authoritative inventory input; basename matching retains the existing collision limitation.

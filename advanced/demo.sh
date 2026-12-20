@@ -15,6 +15,7 @@ python3 advanced/integration.py --legacy fixtures/legacy/findings.json --ast ast
 python3 -c 'import json; r=json.load(open("integrated/unified.json")); assert r["tls_evidence"] and any(x["layer"]=="binary" for x in r["findings"])'
 
 python3 cryptobom/validate_cbom.py integrated/cbom.json
+python3 advanced/asset_inventory.py --report integrated/unified.json --inventory advanced/asset-inventory.demo.json --out integrated/asset-inventory.json
 mkdir -p advanced/dashboard/public
 python3 advanced/hybrid_pqc.py --out integrated/hybrid-plan.json
 cp integrated/unified.json integrated/cbom.json integrated/hybrid-plan.json advanced/dashboard/public/
