@@ -10,12 +10,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - run: |
-          python3 cryptobom/guard.py cryptobom/demo --out /tmp/legacy
-          echo '[]' > /tmp/empty.json
-          python3 advanced/integration.py --legacy /tmp/legacy/findings.json --ast /tmp/empty.json --binary /tmp/empty.json --tls /tmp/empty.json --out /tmp/proposal
-          mkdir -p advanced/proposals
-          cp /tmp/proposal/proposals.json advanced/proposals/review.json
+      - run: bash advanced/generate-proposal.sh
       - env:
           GH_TOKEN: ${{ github.token }}
         run: |

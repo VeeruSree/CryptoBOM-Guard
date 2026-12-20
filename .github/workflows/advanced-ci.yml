@@ -72,7 +72,15 @@ jobs:
           mkdir -p advanced/dashboard/public
           cp integrated/unified.json advanced/dashboard/public/
       - working-directory: advanced/dashboard
-        run: npm install && npm run build
+        run: |
+          npm install
+          npm audit --audit-level=high
+          npm run build
+      - name: Verify review-only PQC proposal generation
+        run: |
+          bash advanced/generate-proposal.sh
+          python3 -c 'import json; p=json.load(open("advanced/proposals/review.json")); assert p and all(x.get("recommendation") for x in p)'
+          git diff --exit-code -- cryptobom advanced/ast advanced/discovery advanced/passive-tls
       - working-directory: advanced/dashboard
         run: |
           npx playwright install --with-deps chromium
