@@ -1,0 +1,22 @@
+[
+  {
+    "file": "Demo.java",
+    "algorithm": "DES",
+    "recommendation": "Plan authenticated encryption migration with key and nonce management."
+  },
+  {
+    "file": "payment.py",
+    "algorithm": "MD5",
+    "recommendation": "Review purpose; use SHA-256 for suitable integrity hashing, or a password KDF for passwords."
+  },
+  {
+    "file": "payment.py",
+    "algorithm": "SHA-1",
+    "recommendation": "Review signature or hashing protocol; migrate to approved modern hash."
+  },
+  {
+    "file": "service.go",
+    "algorithm": "RSA",
+    "recommendation": "Assess ML-KEM for key establishment or ML-DSA for signatures; review protocol compatibility."
+  }
+]
