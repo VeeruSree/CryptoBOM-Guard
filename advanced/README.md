@@ -13,3 +13,6 @@ Run `go run advanced/live-tls/main.go --host YOUR_AUTHORIZED_HOST` for one verif
 
 ## Contextual quantum prioritization
 Use `--risk-context advanced/risk-context.demo.json` with integration.py. Demo context is synthetic, not measured. Public-key exposure receives a heuristic base 70 plus up to 20 for retention and 10 for sensitivity. Unknown context or zero legacy risk requires review, not a low-risk claim. Classical risk remains separate. This is not a complete cryptographic strength or quantum readiness model.
+
+## Hybrid TLS migration planning
+Run `python3 advanced/hybrid_pqc.py --out integrated/hybrid-plan.json`. The OpenSSL group listing is a conservative local capability check; unsupported CLI versions are treated as blocked. Peer support is not inferred from cipher names. The CLI deliberately blocks until peer compatibility is established; candidate generation is unit-tested with simulated capability inputs. No configuration is applied. A real negotiated hybrid staging handshake remains required.
