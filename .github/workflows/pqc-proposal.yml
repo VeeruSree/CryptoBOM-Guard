@@ -23,20 +23,19 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
-    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/feature/infotact-advanced-modules'
+    if: github.ref == 'refs/heads/feature/infotact-advanced-modules' && ((github.event_name == 'workflow_dispatch' && inputs.publish) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[verify-pqc-pr]')))
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - run: bash advanced/generate-proposal.sh
-      - if: inputs.publish
-        env:
+      - env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name github-actions
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git switch -c "proposal/pqc-$GITHUB_RUN_ID"
           git add advanced/proposals/review.json
-          git diff --cached --quiet && exit 0
+          git diff --cached --quiet && { echo 'No proposal changes to publish'; exit 1; }
           git commit -m "Propose PQC migration review"
           git push origin HEAD
           gh pr create --draft --base feature/infotact-advanced-modules --head "proposal/pqc-$GITHUB_RUN_ID" --title "PQC migration review" --body "Review recommendations; no automatic algorithm replacement."
