@@ -28,12 +28,21 @@ def combine(legacy, ast, binary, tls):
 
 def cbom(report):
     components=[]
+    owners={}
+    dependencies=[]
     for r in report["findings"]:
         ident=hashlib.sha256(json.dumps([r["layer"],r["file"],r["line"],r["algorithm"]]).encode()).hexdigest()
+        owner=hashlib.sha256(json.dumps(["asset",r["layer"],r["file"]]).encode()).hexdigest()
+        if owner not in owners:
+            owners[owner]=[]
+            components.append({"type":"file","name":r["file"],"bom-ref":owner,"properties":[{"name":"guard:layer","value":r["layer"]}]})
+        owners[owner].append(ident)
+        dependencies.append({"ref":ident,"dependsOn":[]})
         components.append({"type":"cryptographic-asset","name":r["algorithm"],"bom-ref":ident,
           "cryptoProperties":{"assetType":"algorithm","algorithmProperties":{"primitive":"other"}},
           "properties":[{"name":"guard:"+k,"value":str(r[k])} for k in ("layer","file","line","risk")]+[{"name":"guard:sources","value":",".join(r["sources"])}]})
     return {"bomFormat":"CycloneDX","specVersion":"1.6","version":1,"components":components,
+       "dependencies":[{"ref":owner,"dependsOn":sorted(set(refs))} for owner,refs in owners.items()]+dependencies,
        "properties":[{"name":"guard:tls-evidence-count","value":str(len(report["tls_evidence"]))}]}
 
 def high_counts(report):

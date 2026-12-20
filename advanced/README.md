@@ -16,3 +16,6 @@ Use `--risk-context advanced/risk-context.demo.json` with integration.py. Demo c
 
 ## Hybrid TLS migration planning
 Run `python3 advanced/hybrid_pqc.py --out integrated/hybrid-plan.json`. The OpenSSL group listing is a conservative local capability check; unsupported CLI versions are treated as blocked. Peer support is not inferred from cipher names. The CLI deliberately blocks until peer compatibility is established; candidate generation is unit-tested with simulated capability inputs. No configuration is applied. A real negotiated hybrid staging handshake remains required.
+
+## CBOM relationships
+CycloneDX file components link to observed cryptographic algorithm findings using deterministic bom-ref values and dependsOn edges. These represent observed file-to-crypto usage, not a verified transitive software dependency graph. Existing basename normalization can conflate files; TLS evidence is not linked to source without attribution. CI validates schema and tests reference integrity, grouping and deterministic output. The dashboard build receives cbom.json for future graph rendering.

@@ -81,7 +81,7 @@ jobs:
           python3 advanced/hybrid_pqc.py --out integrated/hybrid-plan.json
           python3 -c 'import json; p=json.load(open("integrated/hybrid-plan.json")); assert not p["applied"] and p["status"] == "blocked"'
           mkdir -p advanced/dashboard/public
-          cp integrated/unified.json advanced/dashboard/public/
+          cp integrated/unified.json integrated/cbom.json advanced/dashboard/public/
       - working-directory: advanced/dashboard
         run: |
           npm ci
