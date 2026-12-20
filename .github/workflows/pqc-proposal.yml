@@ -1,5 +1,7 @@
 name: PQC migration proposal
 on:
+  push:
+    branches: ['feature/infotact-advanced-modules']
   workflow_dispatch:
     inputs:
       publish:
@@ -9,11 +11,19 @@ on:
 permissions:
   contents: read
 jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: bash advanced/generate-proposal.sh
+      - run: python3 -c 'import json; p=json.load(open("advanced/proposals/review.json")); assert p and all(x.get("recommendation") for x in p)'
+      - run: git diff --exit-code -- cryptobom advanced/ast advanced/discovery advanced/passive-tls
   propose:
+    needs: dry-run
     permissions:
       contents: write
       pull-requests: write
-    if: github.ref == 'refs/heads/feature/infotact-advanced-modules'
+    if: github.event_name == 'workflow_dispatch' && inputs.publish && github.ref == 'refs/heads/feature/infotact-advanced-modules'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5

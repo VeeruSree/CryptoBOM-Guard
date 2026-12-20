@@ -12,10 +12,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - name: Rust tests
-        run: cargo test --manifest-path advanced/ast/Cargo.toml
+        run: cargo test --locked --manifest-path advanced/ast/Cargo.toml
       - name: Generate AST evidence
         run: |
-          cargo run --quiet --manifest-path advanced/ast/Cargo.toml -- cryptobom/demo/payment.py > ast-findings.json
+          cargo run --locked --quiet --manifest-path advanced/ast/Cargo.toml -- cryptobom/demo/payment.py > ast-findings.json
           python3 -m json.tool ast-findings.json
       - uses: actions/upload-artifact@v6
         with:
@@ -38,7 +38,7 @@ jobs:
           cache: false
       - run: sudo apt-get update && sudo apt-get install -y libpcap-dev
       - working-directory: advanced/passive-tls
-        run: go mod tidy && go test -v ./...
+        run: go test -mod=readonly -v ./...
   integration:
     runs-on: ubuntu-24.04
     steps:
@@ -55,7 +55,7 @@ jobs:
           cd advanced
           python3 -m unittest -v test_integration
       - run: |
-          cargo build --manifest-path advanced/ast/Cargo.toml
+          cargo build --locked --manifest-path advanced/ast/Cargo.toml
           python3 advanced/accuracy.py advanced/ast/target/debug/cryptobom-ast > accuracy.json
           advanced/ast/target/debug/cryptobom-ast cryptobom/demo/payment.py > ast.json
           python3 cryptobom/guard.py cryptobom/demo --out /tmp/legacy
@@ -63,7 +63,7 @@ jobs:
           python3 advanced/discovery/discover.py elf fixtures/demo > elf.json
           python3 advanced/discovery/discover.py docker fixtures/image.tar > docker.json
           python3 -c 'import json; print(json.dumps(json.load(open("elf.json"))+json.load(open("docker.json"))))' > binary.json
-          (cd advanced/passive-tls && go mod tidy && PCAP_FIXTURE="$GITHUB_WORKSPACE/fixtures/demo.pcap" go test -count=1 ./... && go run . "$GITHUB_WORKSPACE/fixtures/demo.pcap") > tls-mixed.txt
+          (cd advanced/passive-tls && PCAP_FIXTURE="$GITHUB_WORKSPACE/fixtures/demo.pcap" go test -mod=readonly -count=1 ./... && go run -mod=readonly . "$GITHUB_WORKSPACE/fixtures/demo.pcap") > tls-mixed.txt
           tail -n 1 tls-mixed.txt > tls.json
           python3 advanced/integration.py --legacy /tmp/legacy/findings.json --ast ast.json --binary binary.json --tls tls.json --out integrated --baseline advanced/baseline.json
           python3 -c 'import json; r=json.load(open("integrated/unified.json")); assert r["tls_evidence"] and any(x["layer"]=="binary" for x in r["findings"])'
@@ -73,7 +73,7 @@ jobs:
           cp integrated/unified.json advanced/dashboard/public/
       - working-directory: advanced/dashboard
         run: |
-          npm install
+          npm ci
           npm audit --audit-level=high
           npm run build
       - name: Verify review-only PQC proposal generation
@@ -87,16 +87,8 @@ jobs:
           python3 -m http.server 4173 --directory dist &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node browser-test.mjs
-      - name: Emit generated dependency locks for review
-        if: always()
-        run: |
-          for f in advanced/dashboard/package-lock.json advanced/ast/Cargo.lock advanced/passive-tls/go.sum; do
-            if test -f "$f"; then
-              echo "LOCK-BEGIN $f"
-              base64 -w 0 "$f"; echo
-              echo "LOCK-END $f"
-            fi
-          done
+      - name: Verify dependency locks unchanged
+        run: git diff --exit-code -- advanced/dashboard/package-lock.json advanced/ast/Cargo.lock advanced/passive-tls/go.sum
       - uses: actions/upload-artifact@v6
         with:
           name: integrated-evidence
