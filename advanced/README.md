@@ -31,3 +31,6 @@ Build in advanced/passive-tls with `go build -mod=readonly -o passivetls .`. On 
 
 ## Supplementary evidence and remediation
 The demo emits supplementary.json, remediation.sqlite and migration.patch. OID bytes and literal key sizes are indicators, not proof of runtime use. Dependency closure uses an explicit synthetic graph; no package resolver is claimed. SQLite retains finding identities across runs; the patch is restricted to an annotated synthetic integrity example and never applied automatically. Hybrid handshake, out-of-order TCP and real repository migration validation remain open.
+
+## Hybrid handshake and bounded reordering
+Go 1.24+ loopback TLS test restricts both peers to X25519MLKEM768 and verifies a temporary certificate. Run `go run advanced/hybrid-handshake/main.go`. The test does not prove external peer compatibility. TCP capture now queues bounded out-of-order segments after an observed start; missing initial segments, conflicting overlaps and cross-record handshakes remain limitations. CI evidence is required before claiming a pass.

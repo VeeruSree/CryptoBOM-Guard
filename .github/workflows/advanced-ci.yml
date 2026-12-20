@@ -82,6 +82,7 @@ jobs:
           python3 -c 'import json; p=json.load(open("integrated/hybrid-plan.json")); assert not p["applied"] and p["status"] == "blocked"'
           python3 advanced/asset_inventory.py --report integrated/unified.json --inventory advanced/asset-inventory.demo.json --out integrated/asset-inventory.json
           python3 advanced/supplementary.py --report integrated/unified.json --out integrated
+          go run advanced/hybrid-handshake/main.go > integrated/hybrid-handshake.json
           mkdir -p advanced/dashboard/public
           cp integrated/unified.json integrated/cbom.json integrated/hybrid-plan.json advanced/dashboard/public/
       - working-directory: advanced/dashboard

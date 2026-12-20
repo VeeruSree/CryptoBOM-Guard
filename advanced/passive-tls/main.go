@@ -36,29 +36,35 @@ func inspect(b []byte) []Evidence {
  }
  return out
 }
-type stream struct { next uint32; buf []byte }
+type stream struct { next uint32; buf []byte; pending map[uint32][]byte; queued int }
 type collector struct { flows map[string]*stream; out []Evidence }
 func (c *collector) feed(key string, seq uint32, payload []byte, reset bool) {
- if reset {delete(c.flows,key)}
+ if reset {delete(c.flows,key);if len(c.flows)<1024{c.flows[key]=&stream{next:seq}}}
  if len(payload)==0{return}
  st:=c.flows[key]
  if st==nil {
   if len(c.flows)>=1024{return}
   st=&stream{next:seq};c.flows[key]=st
  }
- // Conservative contiguous reassembly: gaps invalidate the stream.
+ // Bounded out-of-order queue.
  delta:=int32(seq-st.next)
- if delta>0 {delete(c.flows,key);return}
+ if delta>0 {
+  if delta>65536 || st.queued+len(payload)>65536 || len(st.pending)>=128 {delete(c.flows,key);return}
+  if st.pending==nil{st.pending=map[uint32][]byte{}}
+  if _,ok:=st.pending[seq];!ok{st.pending[seq]=append([]byte(nil),payload...);st.queued+=len(payload)}
+  return
+ }
  if delta<0 {skip:=int(-int64(delta));if skip>=len(payload){return};payload=payload[skip:]}
  if len(st.buf)+len(payload)>65536 {delete(c.flows,key);return}
  st.next+=uint32(len(payload));st.buf=append(st.buf,payload...)
  for len(st.buf)>=5 {
   n:=int(binary.BigEndian.Uint16(st.buf[3:5]))
   if st.buf[1]!=3 || st.buf[2]>4 || n>18432 {delete(c.flows,key);return}
-  if len(st.buf)<5+n{return}
+  if len(st.buf)<5+n{break}
   c.out=append(c.out,inspect(st.buf[:5+n])...)
   st.buf=st.buf[5+n:]
  }
+ for q,b:=range st.pending {if int32(q-st.next)<=0 {delete(st.pending,q);st.queued-=len(b);c.feed(key,q,b,false);return}}
 }
 func collect(h *pcap.Handle, duration time.Duration) ([]Evidence,error) {
  c:=collector{flows:map[string]*stream{},out:[]Evidence{}}
