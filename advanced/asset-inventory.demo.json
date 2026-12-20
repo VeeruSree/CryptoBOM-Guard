@@ -1,0 +1,10 @@
+{
+  "payment.py": {
+    "owner": "demo-payment-team",
+    "tier": "0"
+  },
+  "service.go": {
+    "owner": "demo-service-team",
+    "tier": "1"
+  }
+}

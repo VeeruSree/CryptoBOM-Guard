@@ -26,6 +26,23 @@ An educational cybersecurity platform for cryptographic discovery, security risk
 
 ---
 
+## Advanced implementation — review branch
+
+The advanced educational prototype is available in [Pull Request #1](https://github.com/veerusreelata-arch/CryptoBOM-Guard/pull/1). The existing live dashboard remains the legacy deployment.
+
+| Module | Scope |
+|---|---|
+| Rust / Tree-sitter | Python, Go, C, C++, Java direct weak-hash call indicators |
+| ELF / Docker | Symbol tables and bounded Docker-save archive layers |
+| Go / libpcap | Offline PCAP TLS hello framing evidence |
+| Unified evidence | CycloneDX 1.6 schema validation, demo baseline gate |
+| React / D3 | Algorithm chart and evidence table, Chromium smoke test |
+| PQC | Review-only recommendations; no automatic algorithm substitution |
+
+[Advanced technical guide](advanced/README.md) · [Final testing and Kali guide](advanced/FINAL-TESTING.md) · [Assignment release review](advanced/RELEASE-REVIEW.md)
+
+Verified locked builds, browser smoke tests, schema validation and PQC dry-run at commit 351c34a. Actual publishing skipped. See release review for outstanding assignment gaps.
+
 ## 📑 Table of Contents
 
 - [Project Overview](#-project-overview)
