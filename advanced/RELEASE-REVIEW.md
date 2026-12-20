@@ -14,3 +14,6 @@ Verified commit 351c34ac7d1b8f2ecdbaf4d2c043cf98e3758e40: [Advanced CI push](htt
 | React/D3 | Chart/table and browser smoke pass; dependency graph, Tier-0 mapping and remediation tracking missing |
 | Reproducibility | npm ci, Cargo locked, Go readonly and unchanged locks passed; bit-identical builds and pinned Python/toolchain not established |
 Release candidate is an educational prototype, not full assignment compliance. Obtain mentor acceptance of gaps or implement them before final submission. No merge or live deployment authorized.
+
+## Subsequent increments
+Active TLS verified local handshake tests, contextual quantum scoring and fail-closed hybrid planner passed CI at their respective commits. File-to-crypto CBOM edges and enterprise dashboard added; latest CI must verify. Actual hybrid negotiation, passive live capture, complete transitive dependencies, production accuracy and automated PR publishing remain outstanding. Dashboard review state is session-only. No main merge or live deployment.

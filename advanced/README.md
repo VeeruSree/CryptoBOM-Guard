@@ -19,3 +19,6 @@ Run `python3 advanced/hybrid_pqc.py --out integrated/hybrid-plan.json`. The Open
 
 ## CBOM relationships
 CycloneDX file components link to observed cryptographic algorithm findings using deterministic bom-ref values and dependsOn edges. These represent observed file-to-crypto usage, not a verified transitive software dependency graph. Existing basename normalization can conflate files; TLS evidence is not linked to source without attribution. CI validates schema and tests reference integrity, grouping and deterministic output. The dashboard build receives cbom.json for future graph rendering.
+
+## Enterprise demo dashboard
+Run bash advanced/demo.sh and serve advanced/dashboard/dist. Includes classical risk counts, quantum review counts, D3 file-to-algorithm graph, filters, JSON/CBOM/CSV exports, session-only review tracking, theme toggle, offline TLS and blocked hybrid plan. No measured readiness percentage or actual remediation claim. CI browser checks cover search, theme, graph, review and CSV. Live active TLS remains a separate CLI; real hybrid negotiation, full dependency attribution and comprehensive detection accuracy remain unverified.
