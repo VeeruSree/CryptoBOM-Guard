@@ -4,6 +4,7 @@ import collections
 import hashlib
 import json
 from pathlib import Path
+from quantum_risk import assess
 
 def load(p):
     return json.loads(Path(p).read_text())
@@ -52,8 +53,12 @@ def main():
     p=argparse.ArgumentParser()
     for k in ("legacy","ast","binary","tls","out"): p.add_argument("--"+k,required=True)
     p.add_argument("--baseline")
+    p.add_argument("--risk-context",help="JSON mapping of asset names to retention and sensitivity")
     a=p.parse_args()
     report=combine(*(load(getattr(a,k)) for k in ("legacy","ast","binary","tls")))
+    context=load(a.risk_context) if a.risk_context else {}
+    for row in report["findings"]:
+        row["quantum_assessment"]=assess(row,context.get(row["file"]))
     out=Path(a.out);out.mkdir(parents=True,exist_ok=True)
     for name,obj in [("unified",report),("cbom",cbom(report)),("proposals",proposals(report))]:
         (out/(name+".json")).write_text(json.dumps(obj,indent=2))

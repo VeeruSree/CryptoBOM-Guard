@@ -62,7 +62,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libpcap-dev
       - run: |
           cd advanced
-          python3 -m unittest -v test_integration
+          python3 -m unittest -v test_integration test_quantum_risk
       - run: |
           cargo build --locked --manifest-path advanced/ast/Cargo.toml
           python3 advanced/accuracy.py advanced/ast/target/debug/cryptobom-ast > accuracy.json
@@ -74,7 +74,7 @@ jobs:
           python3 -c 'import json; print(json.dumps(json.load(open("elf.json"))+json.load(open("docker.json"))))' > binary.json
           (cd advanced/passive-tls && PCAP_FIXTURE="$GITHUB_WORKSPACE/fixtures/demo.pcap" go test -mod=readonly -count=1 ./... && go run -mod=readonly . "$GITHUB_WORKSPACE/fixtures/demo.pcap") > tls-mixed.txt
           tail -n 1 tls-mixed.txt > tls.json
-          python3 advanced/integration.py --legacy /tmp/legacy/findings.json --ast ast.json --binary binary.json --tls tls.json --out integrated --baseline advanced/baseline.json
+          python3 advanced/integration.py --legacy /tmp/legacy/findings.json --ast ast.json --binary binary.json --tls tls.json --out integrated --risk-context advanced/risk-context.demo.json --baseline advanced/baseline.json
           python3 -c 'import json; r=json.load(open("integrated/unified.json")); assert r["tls_evidence"] and any(x["layer"]=="binary" for x in r["findings"])'
           python3 -m pip install 'jsonschema>=4,<5'
           python3 cryptobom/validate_cbom.py integrated/cbom.json

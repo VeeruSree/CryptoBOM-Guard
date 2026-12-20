@@ -10,3 +10,6 @@ See [Kali demonstration](FINAL-TESTING.md) and [assignment review](RELEASE-REVIE
 
 ## Active TLS increment
 Run `go run advanced/live-tls/main.go --host YOUR_AUTHORIZED_HOST` for one verified connection, negotiated cipher, protocol and peer certificate public-key metadata. Local trusted TLS and hostname rejection tests run in CI. This complements offline PCAP evidence; it does not implement passive live capture or establish PQC negotiation.
+
+## Contextual quantum prioritization
+Use `--risk-context advanced/risk-context.demo.json` with integration.py. Demo context is synthetic, not measured. Public-key exposure receives a heuristic base 70 plus up to 20 for retention and 10 for sensitivity. Unknown context or zero legacy risk requires review, not a low-risk claim. Classical risk remains separate. This is not a complete cryptographic strength or quantum readiness model.
