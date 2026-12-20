@@ -39,6 +39,15 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libpcap-dev
       - working-directory: advanced/passive-tls
         run: go test -mod=readonly -v ./...
+  live-tls:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.24'
+          cache: false
+      - run: go test -v advanced/live-tls/main.go advanced/live-tls/main_test.go
   integration:
     runs-on: ubuntu-24.04
     steps:

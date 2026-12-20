@@ -7,3 +7,6 @@ Accuracy script measures ten synthetic cases only. Migration proposals are revie
 On Linux install Python 3, Rust/Cargo, Go 1.24, Node 22, C compiler, binutils and libpcap-dev. The advanced CI workflow is the reference for end-to-end execution. Dashboard dependencies use compatible semver ranges; npm audit --audit-level=high blocks high/critical findings. Committed npm/Cargo/Go locks and locked CI passed at 351c34a. Run bash advanced/generate-proposal.sh from the repository to generate review-only JSON without pushing or opening a PR. CI exercises this same script with read-only permissions. Manual publishing requires Actions PR permission and default-branch workflow availability; it has not been verified. Do not merge without owner review.
 
 See [Kali demonstration](FINAL-TESTING.md) and [assignment review](RELEASE-REVIEW.md).
+
+## Active TLS increment
+Run `go run advanced/live-tls/main.go --host YOUR_AUTHORIZED_HOST` for one verified connection, negotiated cipher, protocol and peer certificate public-key metadata. Local trusted TLS and hostname rejection tests run in CI. This complements offline PCAP evidence; it does not implement passive live capture or establish PQC negotiation.
