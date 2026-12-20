@@ -1,0 +1,29 @@
+name: PQC migration proposal
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  propose:
+    if: github.ref == 'refs/heads/feature/infotact-advanced-modules'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: |
+          python3 cryptobom/guard.py cryptobom/demo --out /tmp/legacy
+          echo '[]' > /tmp/empty.json
+          python3 advanced/integration.py --legacy /tmp/legacy/findings.json --ast /tmp/empty.json --binary /tmp/empty.json --tls /tmp/empty.json --out /tmp/proposal
+          mkdir -p advanced/proposals
+          cp /tmp/proposal/proposals.json advanced/proposals/review.json
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git switch -c "proposal/pqc-$GITHUB_RUN_ID"
+          git add advanced/proposals/review.json
+          git diff --cached --quiet && exit 0
+          git commit -m "Propose PQC migration review"
+          git push origin HEAD
+          gh pr create --base feature/infotact-advanced-modules --head "proposal/pqc-$GITHUB_RUN_ID" --title "PQC migration review" --body "Review recommendations; no automatic algorithm replacement."

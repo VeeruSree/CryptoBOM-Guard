@@ -39,3 +39,33 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libpcap-dev
       - working-directory: advanced/passive-tls
         run: go mod tidy && go test -v ./...
+  integration:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: |
+          cd advanced
+          python3 -m unittest -v test_integration
+      - run: |
+          cargo build --manifest-path advanced/ast/Cargo.toml
+          python3 advanced/accuracy.py advanced/ast/target/debug/cryptobom-ast > accuracy.json
+          advanced/ast/target/debug/cryptobom-ast cryptobom/demo/payment.py > ast.json
+          python3 cryptobom/guard.py cryptobom/demo --out /tmp/legacy
+          echo '[]' > empty.json
+          python3 advanced/integration.py --legacy /tmp/legacy/findings.json --ast ast.json --binary empty.json --tls empty.json --out integrated
+          python3 -m pip install 'jsonschema>=4,<5'
+          python3 cryptobom/validate_cbom.py integrated/cbom.json
+          mkdir -p advanced/dashboard/public
+          cp integrated/unified.json advanced/dashboard/public/
+      - working-directory: advanced/dashboard
+        run: npm install && npm run build
+      - uses: actions/upload-artifact@v5
+        with:
+          name: integrated-evidence
+          path: |
+            integrated/
+            accuracy.json
+            advanced/dashboard/dist/

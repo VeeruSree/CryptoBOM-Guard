@@ -1,0 +1,4 @@
+# Integration increment
+Run integration.py with four JSON inputs (legacy findings, AST findings, ELF/Docker findings, TLS evidence) and --out. Optional --baseline compares counts of high-risk indicators per asset/algorithm. Basename normalization is suitable only for the demo and may collide across directories. TLS record metadata is retained separately, not mislabeled as an algorithm. Binary symbols are indicators; unknown risk is represented as 0, not proof of safety.
+Dashboard: copy unified.json to dashboard/public/unified.json, npm install, npm run build. Preview dist using a local HTTP server. No live Pages changes.
+Accuracy script measures six synthetic cases only. Migration proposals are review-only; no automatic crypto substitutions. The manual workflow creates a proposal PR against the feature branch, never main. Repository settings must permit Actions PR creation.
