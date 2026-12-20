@@ -1,17 +1,24 @@
 name: PQC migration proposal
 on:
   workflow_dispatch:
+    inputs:
+      publish:
+        description: 'Create a review-only draft PR (feature branch only)'
+        type: boolean
+        default: false
 permissions:
-  contents: write
-  pull-requests: write
+  contents: read
 jobs:
   propose:
-    if: github.ref == 'refs/heads/feature/infotact-advanced-modules'
+    permissions:
+      contents: write
+      pull-requests: write    if: github.ref == 'refs/heads/feature/infotact-advanced-modules'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
       - run: bash advanced/generate-proposal.sh
-      - env:
+      - if: inputs.publish
+        env:
           GH_TOKEN: ${{ github.token }}
         run: |
           git config user.name github-actions
@@ -21,4 +28,4 @@ jobs:
           git diff --cached --quiet && exit 0
           git commit -m "Propose PQC migration review"
           git push origin HEAD
-          gh pr create --base feature/infotact-advanced-modules --head "proposal/pqc-$GITHUB_RUN_ID" --title "PQC migration review" --body "Review recommendations; no automatic algorithm replacement."
+          gh pr create --draft --base feature/infotact-advanced-modules --head "proposal/pqc-$GITHUB_RUN_ID" --title "PQC migration review" --body "Review recommendations; no automatic algorithm replacement."

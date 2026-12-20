@@ -87,6 +87,16 @@ jobs:
           python3 -m http.server 4173 --directory dist &
           for i in {1..30}; do curl -fsS http://127.0.0.1:4173/ >/dev/null && break; sleep 1; done
           node browser-test.mjs
+      - name: Emit generated dependency locks for review
+        if: always()
+        run: |
+          for f in advanced/dashboard/package-lock.json advanced/ast/Cargo.lock advanced/passive-tls/go.sum; do
+            if test -f "$f"; then
+              echo "LOCK-BEGIN $f"
+              base64 -w 0 "$f"; echo
+              echo "LOCK-END $f"
+            fi
+          done
       - uses: actions/upload-artifact@v6
         with:
           name: integrated-evidence
@@ -94,3 +104,7 @@ jobs:
             integrated/
             accuracy.json
             advanced/dashboard/dist/
+            advanced/dashboard/package-lock.json
+            advanced/ast/Cargo.lock
+            advanced/passive-tls/go.sum
+            advanced/proposals/review.json
