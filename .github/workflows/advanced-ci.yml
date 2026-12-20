@@ -17,7 +17,7 @@ jobs:
         run: |
           cargo run --quiet --manifest-path advanced/ast/Cargo.toml -- cryptobom/demo/payment.py > ast-findings.json
           python3 -m json.tool ast-findings.json
-      - uses: actions/upload-artifact@v5
+      - uses: actions/upload-artifact@v6
         with:
           name: rust-ast-findings
           path: ast-findings.json
@@ -43,9 +43,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v6
         with:
           node-version: '22'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.24'
+          cache: false
+      - run: sudo apt-get update && sudo apt-get install -y libpcap-dev
       - run: |
           cd advanced
           python3 -m unittest -v test_integration
@@ -54,15 +59,26 @@ jobs:
           python3 advanced/accuracy.py advanced/ast/target/debug/cryptobom-ast > accuracy.json
           advanced/ast/target/debug/cryptobom-ast cryptobom/demo/payment.py > ast.json
           python3 cryptobom/guard.py cryptobom/demo --out /tmp/legacy
-          echo '[]' > empty.json
-          python3 advanced/integration.py --legacy /tmp/legacy/findings.json --ast ast.json --binary empty.json --tls empty.json --out integrated
+          python3 advanced/fixtures.py
+          python3 advanced/discovery/discover.py elf fixtures/demo > elf.json
+          python3 advanced/discovery/discover.py docker fixtures/image.tar > docker.json
+          python3 -c 'import json; print(json.dumps(json.load(open("elf.json"))+json.load(open("docker.json"))))' > binary.json
+          (cd advanced/passive-tls && go mod tidy && PCAP_FIXTURE="$GITHUB_WORKSPACE/fixtures/demo.pcap" go test -count=1 ./... && go run . "$GITHUB_WORKSPACE/fixtures/demo.pcap") > tls-mixed.txt
+          tail -n 1 tls-mixed.txt > tls.json
+          python3 advanced/integration.py --legacy /tmp/legacy/findings.json --ast ast.json --binary binary.json --tls tls.json --out integrated --baseline advanced/baseline.json
+          python3 -c 'import json; r=json.load(open("integrated/unified.json")); assert r["tls_evidence"] and any(x["layer"]=="binary" for x in r["findings"])'
           python3 -m pip install 'jsonschema>=4,<5'
           python3 cryptobom/validate_cbom.py integrated/cbom.json
           mkdir -p advanced/dashboard/public
           cp integrated/unified.json advanced/dashboard/public/
       - working-directory: advanced/dashboard
         run: npm install && npm run build
-      - uses: actions/upload-artifact@v5
+      - working-directory: advanced/dashboard
+        run: |
+          npx playwright install --with-deps chromium
+          python3 -m http.server 4173 --directory dist &
+          node browser-test.mjs
+      - uses: actions/upload-artifact@v6
         with:
           name: integrated-evidence
           path: |

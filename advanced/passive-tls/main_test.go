@@ -19,6 +19,7 @@ func TestOffline(t *testing.T){
  buf:=gopacket.NewSerializeBuffer()
  if e:=gopacket.SerializeLayers(buf,gopacket.SerializeOptions{FixLengths:true,ComputeChecksums:true},eth,ip,tcp,gopacket.Payload(payload));e!=nil{t.Fatal(e)}
  path:=filepath.Join(t.TempDir(),"fixture.pcap")
+ if target:=os.Getenv("PCAP_FIXTURE");target!=""{path=target}
  f,e:=os.Create(path);if e!=nil{t.Fatal(e)}
  w:=pcapgo.NewWriter(f)
  if e=w.WriteFileHeader(65535,layers.LinkTypeEthernet);e!=nil{t.Fatal(e)}
