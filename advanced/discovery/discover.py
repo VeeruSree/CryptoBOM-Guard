@@ -9,7 +9,7 @@ import tempfile
 from pathlib import Path
 
 LIMIT = 32 * 1024 * 1024
-SYMBOLS = re.compile(r"\b(?:MD5(?:_Init|_Update|_Final)?|SHA1(?:_Init|_Update|_Final)?|EVP_md5|EVP_sha1)\b")
+SYMBOLS = re.compile(r"\b(?:MD5(?:_Init|_Update|_Final)?|SHA1(?:_Init|_Update|_Final)?|EVP_md5|EVP_sha1|DES_encrypt|RC4|RSA_public_encrypt|EVP_sha256|EVP_aes_256_gcm)\b")
 
 def elf(data, label):
     if not data.startswith(b"\x7fELF"):
@@ -33,9 +33,13 @@ def docker(path):
     with tarfile.open(path, "r:*") as outer:
         manifest = json.loads(bounded(outer.getmember("manifest.json"), outer))
         layers = sorted({layer for image in manifest for layer in image["Layers"]})
+        if len(layers) > 128:
+            raise ValueError("too many layers")
         for layer in layers:
             with tarfile.open(fileobj=io.BytesIO(bounded(outer.getmember(layer), outer)), mode="r:*") as inner:
-                for member in inner:
+                for index, member in enumerate(inner):
+                    if index >= 100000:
+                        raise ValueError("too many layer members")
                     if not member.isfile():
                         continue
                     with inner.extractfile(member) as f:

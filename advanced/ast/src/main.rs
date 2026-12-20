@@ -19,6 +19,23 @@ fn visit(node: Node, source: &[u8], file: &str, out: &mut Vec<Finding>) {
             }
         }
     }
+    if node.kind() == "method_invocation" {
+        let object = node.child_by_field_name("object").and_then(|n| n.utf8_text(source).ok());
+        let name = node.child_by_field_name("name").and_then(|n| n.utf8_text(source).ok());
+        if matches!(object, Some("MessageDigest" | "java.security.MessageDigest")) && name == Some("getInstance") {
+            if let Some(args) = node.child_by_field_name("arguments") {
+                let mut c = args.walk();
+                if let Some(arg) = args.named_children(&mut c).next() {
+                    let a = match arg.utf8_text(source).unwrap_or("") {
+                        "\"MD5\"" => Some("MD5"),
+                        "\"SHA-1\"" | "\"SHA1\"" => Some("SHA1"),
+                        _ => None,
+                    };
+                    if let Some(a) = a { out.push(Finding { file: file.into(), line: node.start_position().row + 1, algorithm: a.into(), severity: "high" }); }
+                };
+            }
+        }
+    }
     let mut cursor = node.walk();
     for child in node.named_children(&mut cursor) { visit(child, source, file, out); }
 }
@@ -27,6 +44,8 @@ fn scan(source: &str, file: &str) -> Result<Vec<Finding>, String> {
     let mut parser = Parser::new();
     let language = match Path::new(file).extension().and_then(|x| x.to_str()) {
         Some("go") => tree_sitter_go::LANGUAGE.into(),
+        Some("java") => tree_sitter_java::LANGUAGE.into(),
+        Some("cpp" | "cc" | "cxx" | "hpp") => tree_sitter_cpp::LANGUAGE.into(),
         Some("c" | "h") => tree_sitter_c::LANGUAGE.into(),
         _ => tree_sitter_python::LANGUAGE.into(),
     };
@@ -47,7 +66,7 @@ fn walk(path: &Path, out: &mut Vec<Finding>) -> Result<(), Box<dyn std::error::E
             if matches!(entry.file_name().to_str(), Some(".git" | "target" | ".venv" | "node_modules")) { continue; }
             walk(&entry.path(), out)?;
         }
-    } else if matches!(path.extension().and_then(|x| x.to_str()), Some("py" | "go" | "c" | "h")) {
+    } else if matches!(path.extension().and_then(|x| x.to_str()), Some("py" | "go" | "c" | "h" | "java" | "cpp" | "cc" | "cxx" | "hpp")) {
         out.extend(scan(&fs::read_to_string(path)?, &path.to_string_lossy())?);
     }
     Ok(())
@@ -80,6 +99,12 @@ mod tests {
         assert_eq!(scan("package demo\nfunc f() { md5.New() }\n", "demo.go").unwrap()[0].algorithm, "MD5");
         assert_eq!(scan("void f() { SHA1(0, 0, 0); }", "demo.c").unwrap()[0].algorithm, "SHA1");
         assert!(scan("void f() { /* MD5() */ }", "safe.c").unwrap().is_empty());
+    }
+    #[test]
+    fn java_cpp() {
+        assert_eq!(scan("class A { void f() { MessageDigest.getInstance(\"MD5\"); } }", "A.java").unwrap()[0].algorithm, "MD5");
+        assert!(scan("class A { void f() { MessageDigest.getInstance(\"SHA-256\"); } }", "A.java").unwrap().is_empty());
+        assert_eq!(scan("void f() { MD5(nullptr, 0, nullptr); }", "a.cpp").unwrap()[0].algorithm, "MD5");
     }
     #[test]
     fn rejects_invalid_syntax() { assert!(scan("def (", "bad.py").is_err()); }

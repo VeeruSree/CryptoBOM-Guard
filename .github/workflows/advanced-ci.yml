@@ -10,21 +10,32 @@ jobs:
   rust-ast:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: Rust tests
         run: cargo test --manifest-path advanced/ast/Cargo.toml
       - name: Generate AST evidence
         run: |
           cargo run --quiet --manifest-path advanced/ast/Cargo.toml -- cryptobom/demo/payment.py > ast-findings.json
           python3 -m json.tool ast-findings.json
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v5
         with:
           name: rust-ast-findings
           path: ast-findings.json
   binary-discovery:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - name: ELF and Docker archive tests
         working-directory: advanced/discovery
         run: python3 -m unittest -v
+  passive-tls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.24'
+          cache: false
+      - run: sudo apt-get update && sudo apt-get install -y libpcap-dev
+      - working-directory: advanced/passive-tls
+        run: go mod tidy && go test -v ./...
