@@ -25,3 +25,6 @@ Run bash advanced/demo.sh and serve advanced/dashboard/dist. Includes classical 
 
 ## Asset ownership inventory
 The demo generates integrated/asset-inventory.json using explicit synthetic owner and tier mappings. Unmapped assets remain unassigned/unknown. Production ownership requires authoritative inventory input; basename matching retains the existing collision limitation.
+
+## Bounded passive capture
+Build in advanced/passive-tls with `go build -mod=readonly -o passivetls .`. On an authorized test interface only, `sudo ./passivetls --live lo 15` observes TCP port 443 for a bounded interval, non-promiscuously, emitting only TLS hello indicators. Contiguous TCP segments and overlapping retransmissions are handled; gaps discard state, out-of-order buffering and cross-record handshake reconstruction are not implemented. Live capture requires local permissions and has not been verified by CI. No packet payload is written to disk.

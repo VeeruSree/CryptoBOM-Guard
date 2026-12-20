@@ -5,6 +5,10 @@ import (
  "encoding/json"
  "fmt"
  "os"
+ "time"
+ "io"
+ "errors"
+ "strconv"
  "github.com/google/gopacket"
  "github.com/google/gopacket/layers"
  "github.com/google/gopacket/pcap"
@@ -32,19 +36,63 @@ func inspect(b []byte) []Evidence {
  }
  return out
 }
-func scan(path string) ([]Evidence,error) {
- h,e:=pcap.OpenOffline(path); if e!=nil{return nil,e}; defer h.Close()
- source:=gopacket.NewPacketSource(h,h.LinkType())
- out:=[]Evidence{}
- for p:=range source.Packets() {
-  if l:=p.Layer(layers.LayerTypeTCP); l!=nil {
-   out=append(out,inspect(l.(*layers.TCP).Payload)...)
+type stream struct { next uint32; buf []byte }
+type collector struct { flows map[string]*stream; out []Evidence }
+func (c *collector) feed(key string, seq uint32, payload []byte, reset bool) {
+ if reset {delete(c.flows,key)}
+ if len(payload)==0{return}
+ st:=c.flows[key]
+ if st==nil {
+  if len(c.flows)>=1024{return}
+  st=&stream{next:seq};c.flows[key]=st
+ }
+ // Conservative contiguous reassembly: gaps invalidate the stream.
+ delta:=int32(seq-st.next)
+ if delta>0 {delete(c.flows,key);return}
+ if delta<0 {skip:=int(-int64(delta));if skip>=len(payload){return};payload=payload[skip:]}
+ if len(st.buf)+len(payload)>65536 {delete(c.flows,key);return}
+ st.next+=uint32(len(payload));st.buf=append(st.buf,payload...)
+ for len(st.buf)>=5 {
+  n:=int(binary.BigEndian.Uint16(st.buf[3:5]))
+  if st.buf[1]!=3 || st.buf[2]>4 || n>18432 {delete(c.flows,key);return}
+  if len(st.buf)<5+n{return}
+  c.out=append(c.out,inspect(st.buf[:5+n])...)
+  st.buf=st.buf[5+n:]
+ }
+}
+func collect(h *pcap.Handle, duration time.Duration) ([]Evidence,error) {
+ c:=collector{flows:map[string]*stream{},out:[]Evidence{}}
+ deadline:=time.Now().Add(duration)
+ for duration==0 || time.Now().Before(deadline) {
+  data,_,err:=h.ReadPacketData()
+  if errors.Is(err,io.EOF){break}
+  if err==pcap.NextErrorTimeoutExpired{continue}
+  if err!=nil{return nil,err}
+  p:=gopacket.NewPacket(data,h.LinkType(),gopacket.Default)
+  if l:=p.Layer(layers.LayerTypeTCP);l!=nil && p.NetworkLayer()!=nil {
+   t:=l.(*layers.TCP)
+   key:=p.NetworkLayer().NetworkFlow().String()+"/"+t.TransportFlow().String()
+   seq:=t.Seq;if t.SYN{seq++}
+   c.feed(key,seq,t.Payload,t.SYN)
+   if t.FIN||t.RST{delete(c.flows,key)}
   }
  }
- return out,nil
+ return c.out,nil
+}
+func scan(path string) ([]Evidence,error) {
+ h,e:=pcap.OpenOffline(path);if e!=nil{return nil,e};defer h.Close()
+ return collect(h,0)
 }
 func main(){
- if len(os.Args)!=2 {fmt.Fprintln(os.Stderr,"usage: passivetls FILE.pcap");os.Exit(2)}
- out,e:=scan(os.Args[1]);if e!=nil{fmt.Fprintln(os.Stderr,e);os.Exit(1)}
+ var out []Evidence;var e error
+ if len(os.Args)==2 {out,e=scan(os.Args[1])} else if len(os.Args)==4 && os.Args[1]=="--live" {
+  seconds,err:=strconv.Atoi(os.Args[3]);if err!=nil||seconds<1||seconds>60{fmt.Fprintln(os.Stderr,"duration must be 1-60 seconds");os.Exit(2)}
+  h,err:=pcap.OpenLive(os.Args[2],65535,false,250*time.Millisecond)
+  if err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}
+  defer h.Close()
+  if err=h.SetBPFFilter("tcp port 443");err!=nil{fmt.Fprintln(os.Stderr,err);os.Exit(1)}
+  out,e=collect(h,time.Duration(seconds)*time.Second)
+ } else {fmt.Fprintln(os.Stderr,"usage: passivetls FILE.pcap or --live INTERFACE SECONDS");os.Exit(2)}
+ if e!=nil{fmt.Fprintln(os.Stderr,e);os.Exit(1)}
  if e=json.NewEncoder(os.Stdout).Encode(out);e!=nil{os.Exit(1)}
 }
