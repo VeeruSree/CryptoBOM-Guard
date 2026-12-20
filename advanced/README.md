@@ -28,3 +28,6 @@ The demo generates integrated/asset-inventory.json using explicit synthetic owne
 
 ## Bounded passive capture
 Build in advanced/passive-tls with `go build -mod=readonly -o passivetls .`. On an authorized test interface only, `sudo ./passivetls --live lo 15` observes TCP port 443 for a bounded interval, non-promiscuously, emitting only TLS hello indicators. Contiguous TCP segments and overlapping retransmissions are handled; gaps discard state, out-of-order buffering and cross-record handshake reconstruction are not implemented. Live capture requires local permissions and has not been verified by CI. No packet payload is written to disk.
+
+## Supplementary evidence and remediation
+The demo emits supplementary.json, remediation.sqlite and migration.patch. OID bytes and literal key sizes are indicators, not proof of runtime use. Dependency closure uses an explicit synthetic graph; no package resolver is claimed. SQLite retains finding identities across runs; the patch is restricted to an annotated synthetic integrity example and never applied automatically. Hybrid handshake, out-of-order TCP and real repository migration validation remain open.

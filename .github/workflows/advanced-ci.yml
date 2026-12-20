@@ -62,7 +62,7 @@ jobs:
       - run: sudo apt-get update && sudo apt-get install -y libpcap-dev
       - run: |
           cd advanced
-          python3 -m unittest -v test_integration test_quantum_risk test_hybrid_pqc test_asset_inventory
+          python3 -m unittest -v test_integration test_quantum_risk test_hybrid_pqc test_asset_inventory test_supplementary
       - run: |
           cargo build --locked --manifest-path advanced/ast/Cargo.toml
           python3 advanced/accuracy.py advanced/ast/target/debug/cryptobom-ast > accuracy.json
@@ -81,6 +81,7 @@ jobs:
           python3 advanced/hybrid_pqc.py --out integrated/hybrid-plan.json
           python3 -c 'import json; p=json.load(open("integrated/hybrid-plan.json")); assert not p["applied"] and p["status"] == "blocked"'
           python3 advanced/asset_inventory.py --report integrated/unified.json --inventory advanced/asset-inventory.demo.json --out integrated/asset-inventory.json
+          python3 advanced/supplementary.py --report integrated/unified.json --out integrated
           mkdir -p advanced/dashboard/public
           cp integrated/unified.json integrated/cbom.json integrated/hybrid-plan.json advanced/dashboard/public/
       - working-directory: advanced/dashboard
