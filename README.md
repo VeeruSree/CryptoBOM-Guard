@@ -39,9 +39,9 @@ The advanced educational prototype is available in [Pull Request #1](https://git
 | React / D3 | Algorithm chart and evidence table, Chromium smoke test |
 | PQC | Review-only recommendations; no automatic algorithm substitution |
 
-[Advanced technical guide](advanced/README.md) · [Final testing guide](advanced/FINAL-TESTING.md)
+[Advanced technical guide](advanced/README.md) · [Final testing and Kali guide](advanced/FINAL-TESTING.md) · [Assignment release review](advanced/RELEASE-REVIEW.md)
 
-Previously verified: Advanced CI [#7](https://github.com/veerusreelata-arch/CryptoBOM-Guard/actions/runs/50602601102), [#8](https://github.com/veerusreelata-arch/CryptoBOM-Guard/actions/runs/50602605337), Security CI [#24](https://github.com/veerusreelata-arch/CryptoBOM-Guard/actions/runs/50602605400). New dependency audit and proposal dry-run checks require fresh CI results. Ten synthetic accuracy cases do not establish real-world accuracy. The manual PR publishing step remains unverified.
+Verified locked builds, browser smoke tests, schema validation and PQC dry-run at commit 351c34a. Actual publishing skipped. See release review for outstanding assignment gaps.
 
 ## 📑 Table of Contents
 
