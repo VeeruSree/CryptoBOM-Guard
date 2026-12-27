@@ -9,3 +9,21 @@ class InventoryTests(unittest.TestCase):
     def test_invalid(self):
         with self.assertRaises(ValueError):
             enrich({"findings":[{"file":"a"}]},{"a":{"tier":"invalid"}})
+
+    def test_exact_paths_do_not_share_ownership(self):
+        report = {"findings": [{"file": "app/service.py"}, {"file": "vendor/service.py"}]}
+        inventory = {"app/service.py": {"owner": "app-team", "tier": "0"}}
+        result = enrich(report, inventory)
+        self.assertEqual(result["findings"][0]["owner"], "app-team")
+        self.assertEqual(result["findings"][1]["owner"], "unassigned")
+        self.assertEqual(result["findings"][1]["tier"], "unknown")
+        self.assertEqual(result["unassigned"], 1)
+
+    def test_empty_report_and_input_preservation(self):
+        self.assertEqual(enrich({"findings": []}, {}), {"findings": [], "unassigned": 0})
+        report = {"findings": [{"file": "a", "algorithm": "SHA1"}]}
+        result = enrich(report, {"a": {"tier": "2"}})
+        self.assertEqual(result["findings"][0]["algorithm"], "SHA1")
+        self.assertEqual(result["findings"][0]["owner"], "unassigned")
+        self.assertEqual(result["findings"][0]["tier"], "2")
+        self.assertEqual(report, {"findings": [{"file": "a", "algorithm": "SHA1"}]})
