@@ -14,3 +14,23 @@ class HybridTests(unittest.TestCase):
     @patch("hybrid_pqc.subprocess.run",side_effect=FileNotFoundError)
     def test_missing_openssl(self,mock):
         self.assertFalse(probe())
+
+    def test_probe_requires_exact_group_and_successful_exit(self):
+        from subprocess import CompletedProcess
+        cases = [(0, "X25519 X25519MLKEM768\n", True),
+                 (0, "X25519MLKEM768_TEST", False),
+                 (0, "", False),
+                 (1, "X25519MLKEM768", False)]
+        for code, stdout, expected in cases:
+            with self.subTest(code=code, stdout=stdout):
+                with patch("hybrid_pqc.subprocess.run",
+                           return_value=CompletedProcess([], code, stdout, "")) as run:
+                    self.assertEqual(probe(), expected)
+                    self.assertEqual(run.call_args.kwargs["timeout"], 10)
+
+    def test_probe_timeout_fails_closed(self):
+        from subprocess import TimeoutExpired
+        with patch("hybrid_pqc.subprocess.run",
+                   side_effect=TimeoutExpired("openssl", 10)):
+            self.assertFalse(probe())
+            self.assertEqual(plan(probe(), True)["status"], "blocked")
