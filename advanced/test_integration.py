@@ -22,3 +22,22 @@ class Tests(unittest.TestCase):
         self.assertTrue(all(set(d["dependsOn"])<=refs for d in b["dependencies"]))
         self.assertEqual(sorted(len(d["dependsOn"]) for d in b["dependencies"]),[0,0,0,1,2])
         self.assertEqual(b,cbom(r))
+
+    def test_regression_counts_threshold_and_layer_isolation(self):
+        def row(layer, line, risk):
+            return dict(layer=layer, asset="shared", line=line, algorithm="MD5", risk=risk)
+        base = combine([row("source", 1, 80), row("source", 2, 79)], [], [], [])
+        current = combine([row("source", 1, 80), row("source", 2, 80),
+                           row("binary", 1, 90)], [], [], [])
+        self.assertCountEqual(regressions(base, current),
+                              [("source", "shared", "MD5"), ("binary", "shared", "MD5")])
+        self.assertEqual(regressions(current, base), [])
+        self.assertEqual(regressions(base, base), [])
+
+    def test_regression_deduplicates_evidence(self):
+        finding = dict(layer="source", asset="a.py", line=1, algorithm="SHA-1", risk=80)
+        base = combine([finding], [], [], [])
+        current = combine([finding], [dict(file="demo/a.py", line=1, algorithm="SHA1")], [], [])
+        self.assertEqual(len(current["findings"]), 1)
+        self.assertEqual(current["findings"][0]["risk"], 90)
+        self.assertEqual(regressions(base, current), [])
