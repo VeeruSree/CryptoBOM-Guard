@@ -1,0 +1,10 @@
+{
+  "service.go": {
+    "retention_years": 15,
+    "sensitivity": "restricted"
+  },
+  "payment.py": {
+    "retention_years": 7,
+    "sensitivity": "confidential"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "findings": [
+    {
+      "layer": "source",
+      "file": "Demo.java",
+      "algorithm": "DES",
+      "risk": 95
+    },
+    {
+      "layer": "source",
+      "file": "payment.py",
+      "algorithm": "MD5",
+      "risk": 95
+    },
+    {
+      "layer": "source",
+      "file": "payment.py",
+      "algorithm": "SHA-1",
+      "risk": 90
+    },
+    {
+      "layer": "binary",
+      "file": "fixtures/demo",
+      "algorithm": "MD5",
+      "risk": 90
+    },
+    {
+      "layer": "binary",
+      "file": "layer.tar:usr/bin/demo",
+      "algorithm": "MD5",
+      "risk": 90
+    }
+  ]
+}

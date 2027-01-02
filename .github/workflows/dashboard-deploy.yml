@@ -17,7 +17,7 @@ concurrency:
 
 jobs:
   deploy:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
 
     environment:
       name: github-pages
@@ -67,6 +67,22 @@ jobs:
           test -s output/dashboard.html
           echo "All reports generated successfully"
 
+      - name: Setup advanced dashboard dependencies
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.24'
+          cache: false
+      - name: Build controlled advanced demo
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libpcap-dev
+          python3 -m pip install 'jsonschema>=4,<5'
+          bash advanced/demo.sh
+          test -s advanced/dashboard/dist/index.html
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
@@ -79,6 +95,8 @@ jobs:
           cp cryptobom/output/pqc_report.json public/pqc_report.json
           cp cryptobom/output/tls_report.json public/tls_report.json
           cp cryptobom/output/migration_comparison.json public/migration_comparison.json
+          mkdir -p public/advanced
+          cp -R advanced/dashboard/dist/. public/advanced/
           touch public/.nojekyll
 
       - name: Upload dashboard

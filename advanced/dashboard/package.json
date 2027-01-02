@@ -1,0 +1,17 @@
+{
+  "name": "cryptobom-dashboard",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vite build"
+  },
+  "dependencies": {
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "d3": "7.9.0"
+  },
+  "devDependencies": {
+    "playwright": "^1.51.1",
+    "vite": "^6.3.5"
+  }
+}
